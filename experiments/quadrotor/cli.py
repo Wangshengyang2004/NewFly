@@ -161,7 +161,7 @@ def _create_parser():
 
 def _training_budget(profile, *, updates=None, horizon=None, algorithm="bptt"):
     """Resolve omitted task budgets while retaining explicit overrides."""
-    hover_task = profile in ("hover", "hover_raw", "hover_heading", "hover_visual", "hover_ego", "hover_ego_visual")
+    hover_task = profile in ("hover", "hover_heading", "hover_visual", "hover_ego", "hover_ego_visual")
     if updates is None:
         updates = 500 if profile in ("hover_visual", "hover_ego_visual") else 300 if hover_task else 50
     if horizon is None:

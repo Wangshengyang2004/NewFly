@@ -19,9 +19,7 @@ from .defaults import resolve_defaults
 class Profile(StrEnum):
     """Identify the frozen observation and reward equations."""
 
-    DISTURBANCE = "disturbance"
     HOVER = "hover"
-    HOVER_RAW = "hover_raw"
     HOVER_VISUAL = "hover_visual"
     HOVER_EGO = "hover_ego"
     HOVER_EGO_VISUAL = "hover_ego_visual"
@@ -34,7 +32,7 @@ class Profile(StrEnum):
 class EnvironmentConfig:
     """Serializable task and simulation settings, excluding execution device and batch size."""
 
-    profile: str = "disturbance"
+    profile: str = "hover"
     config: dict | Quadrotor.Config | None = None
     physics_dt: float | None = None
     control_dt: float = 0.03
@@ -76,7 +74,7 @@ def resolve_configuration(values=None, *, training=False):
     if unknown:
         raise ValueError(f"Unknown environment settings: {sorted(unknown)}")
     supplied = {key: value for key, value in supplied.items() if value is not None}
-    profile = Profile(supplied.get("profile", "disturbance"))
+    profile = Profile(supplied.get("profile", "hover"))
     if training:
         defaults = {
             "task_version": "native-v2",
