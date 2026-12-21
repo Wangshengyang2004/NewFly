@@ -86,6 +86,11 @@ example:
 python -m newton.examples --describe robot_omniwheel
 ```
 
+<p>
+  <a href="newton/examples/basic/example_basic_quadrotor.py"><img width="320" src="docs/images/examples/example_basic_quadrotor.jpg" alt="Quadrotor flight in wind"></a><br>
+  <code>python -m newton.examples basic_quadrotor --integrator rk4</code>
+</p>
+
 <table>
   <tr>
     <td colspan="3"><h3>Basic Examples</h3></td>

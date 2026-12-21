@@ -1,0 +1,1 @@
+Align the experimental field navigation reward, direct depth observations and command-change gradients with the cited field recipe. Rank navigation checkpoints by clean goals before survival and progress.

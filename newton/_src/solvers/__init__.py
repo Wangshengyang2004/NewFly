@@ -5,6 +5,7 @@ import importlib
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from ..quadrotor.solver import SolverQuadrotor
     from . import mujoco, style3d
     from .featherstone import SolverFeatherstone
     from .implicit_mpm import SolverImplicitMPM
@@ -23,6 +24,7 @@ __all__ = [
     "SolverImplicitMPM",
     "SolverKamino",
     "SolverMuJoCo",
+    "SolverQuadrotor",
     "SolverSemiImplicit",
     "SolverSteel",
     "SolverStyle3D",
@@ -42,6 +44,7 @@ _LAZY_IMPORTS: dict[str, tuple[str, str | None]] = {
     "SolverImplicitMPM": (".implicit_mpm", "SolverImplicitMPM"),
     "SolverKamino": (".kamino", "SolverKamino"),
     "SolverMuJoCo": (".mujoco.solver_mujoco", "SolverMuJoCo"),
+    "SolverQuadrotor": ("..quadrotor.solver", "SolverQuadrotor"),
     "SolverSemiImplicit": (".semi_implicit", "SolverSemiImplicit"),
     "SolverSteel": (".steel", "SolverSteel"),
     "SolverStyle3D": (".style3d.solver_style3d", "SolverStyle3D"),

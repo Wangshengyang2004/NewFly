@@ -1,0 +1,38 @@
+{
+  "format": "newton.quadrotor.identification.v1",
+  "configuration": "example.json",
+  "attribution": "Adapted from VisFly (MIT); see newton/licenses/VisFly-LICENSE.txt.",
+  "source_sha256": "d55abf74e0058c55313e54fee13f4c9d2ad20924bd2674ac9d8a90b10751032e",
+  "label": "example",
+  "source_comments": [
+    "kappa: drag coefficient"
+  ],
+  "declared_inactive_parameters": {
+    "motor_omega_min": 200,
+    "rate_i": [
+      [
+        0.0,
+        0,
+        0
+      ],
+      [
+        0,
+        0.0,
+        0
+      ],
+      [
+        0,
+        0,
+        0.0
+      ]
+    ],
+    "velocity_i": 0.01,
+    "position_p": 1,
+    "position_i": 0.01
+  },
+  "maximum_acceleration_gravity_multiple": null,
+  "missing_source_fields": [
+    "max_acc",
+    "THRUST_PID"
+  ]
+}

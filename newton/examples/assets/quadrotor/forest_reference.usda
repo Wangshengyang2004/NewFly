@@ -1,0 +1,2016 @@
+#usda 1.0
+# SPDX-FileCopyrightText: Copyright (c) 2026 The Newton Developers
+# SPDX-FileCopyrightText: Copyright (c) 2024 SJTU-ViSYS-team
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+(
+    customLayerData = {
+        string description = "Native USD geometry adapted from VisFly (MIT; see newton/licenses/VisFly-LICENSE.txt)."
+    }
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World"
+{
+    def Xform "room_000" (
+        prepend references = @room.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_001" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (29.922008128629418, -22.15103668538037, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_002" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (46.745475348126455, 9.565909418800167, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_003" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (30.384945723377903, 23.509516049857737, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_004" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (26.235373661898457, -23.52070713678537, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_005" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (38.31078094668529, 24.838901979731062, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_006" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (19.212465552355326, -11.172406415318175, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_007" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (19.521504550655486, 18.50739895876326, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_008" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (14.027307134572906, -11.743100421494681, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_009" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (51.855747429037, 0.5476804164736713, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_010" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (42.90258024188962, -1.3692959954745483, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_011" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (11.412469521116819, 27.247916812088036, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_012" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (15.110171565012642, -20.44035070872859, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_013" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (55.59184143384272, 14.821299512420573, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_014" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (20.800767155044724, -5.715038763967289, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_015" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (13.52693535919335, -6.648599035400196, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_016" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (21.246655663401384, 5.234013534659297, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_017" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (30.768890649394795, 15.637026180964966, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_018" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (33.01511847581285, -3.1959205896883347, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_019" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (26.77907417301208, 3.7251565027525757, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_020" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (41.929552702669085, 16.422641912783376, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_021" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (10.167328528702665, -27.361928110100287, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_022" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (23.681242557187208, 2.516506574193187, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_023" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (8.902703920854332, 25.44324609979958, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_024" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (47.881939212175446, 1.1792248209814673, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_025" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (41.61258414691203, 22.792956399720957, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_026" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (48.58803199898933, -19.148142897243254, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_027" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (9.314015279729634, 11.10868555926912, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_028" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (27.65224516299805, -5.215073383755719, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_029" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (6.928030791677086, -4.757038664021959, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_030" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (4.851052504847846, -23.736193931326056, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_031" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (8.388501267038892, -9.393482949653393, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_032" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (51.12476008326707, -28.36094153608874, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_033" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (7.731377543782501, 28.870397504690473, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_034" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (40.30617941846632, -27.10312695271537, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_035" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (24.210739964211253, -0.42601557386916866, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_036" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (40.40725770821581, -22.40081438282436, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_037" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (4.054809771199787, 17.105323430663354, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_038" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (10.725623841793801, -17.204281654672684, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_039" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (26.42588277632068, 29.91490681168083, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_040" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (33.278546632777505, 26.12904154896424, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_041" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (12.382558862709864, -25.876569453492667, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_042" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (33.68520227711591, -28.077842586501596, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_043" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (51.77738838319388, 20.293704551132457, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_044" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (10.606794306790805, -16.72001998751754, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_045" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (39.64863258986466, 3.11329173806773, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_046" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (34.58035981752846, -23.443827390143063, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_047" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (52.89908370117487, -27.917106649264056, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_048" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (53.69536144889767, -26.654027672428004, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_049" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (36.8274081648927, -14.127265510454036, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_050" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (37.365200549640576, 29.13656548303478, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_051" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (55.1081410310923, -16.209159096660017, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_052" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (43.166527788609635, 1.8645851204415038, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_053" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (23.905550138138743, -7.891017225249055, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_054" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (31.717409173358064, 21.36071053868153, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_055" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (48.882304460683095, -18.637360389977033, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_056" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (25.919709460233463, 4.701260979686026, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_057" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (17.522273279817234, 22.202095182851068, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_058" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (32.0529971717172, -16.43611387796755, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_059" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (28.14755949989217, 17.768030729428432, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_060" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (23.189669101838284, 29.362616788337284, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_061" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (38.63770175435678, 7.739582858132316, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_062" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (47.80264807945321, 2.7188203207695807, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_063" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (49.29395083680578, -17.53231797062708, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_064" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (12.672561209118042, -10.755808154822688, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_065" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (45.28769808600287, -15.252001424540312, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_066" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (24.826370144865276, -29.25502968264035, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_067" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (32.34328514833961, -9.198824892359067, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_068" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (31.473597953860203, 8.292571981463816, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_069" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (42.78915815955799, -18.703306087910427, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_070" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (37.87972499137168, -1.9436015885997477, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_071" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (12.256175308272589, 15.912051156722235, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_072" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (48.0905719976002, -14.565611023234045, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_073" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (52.69355037922506, 8.724930771086477, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_074" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (21.44848434540722, 13.871261332600817, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_075" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (20.507575447326484, 28.717314509412375, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_076" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (52.4579357450631, 20.512186037242152, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_077" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (36.1662369374667, 23.91130229244918, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_078" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (38.1890762557352, -2.188452542064251, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_079" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (51.58531489019546, 10.774639505811187, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_080" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (8.26539773404756, 2.1866170454121416, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_081" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (48.422113996910404, 12.127700021414078, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_082" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (43.97492191203609, -6.4940435143199515, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_083" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (53.45560469705461, 15.382920998471015, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_084" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (45.869266666953884, -11.492588853345541, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_085" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (21.835615811235915, -2.6606550922874206, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_086" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (47.01485551402436, -6.275875345336438, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_087" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (9.038109801021985, -24.701199511406088, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_088" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (47.454888684195545, -0.30912527597551076, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_089" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (10.446942882576485, 25.081590494018407, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_090" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (24.930900433823524, -12.799265749669651, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_091" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (36.70249059145395, 5.780250634120698, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_092" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (45.01395067155947, 13.637159307646684, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_093" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (35.66653436712073, -23.085870470570477, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_094" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (4.634074110343858, -27.712614128808745, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_095" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (46.04946344072241, -15.490928420006542, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_096" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (11.199436735421477, 17.277667109393207, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_097" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (25.499549386733182, -8.162006318549306, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_098" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (32.76249676607153, 3.935673631413877, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_099" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (33.55622396007884, 20.960466812132786, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_100" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (35.90634784730797, 27.659794826783042, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_101" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (26.08577349048229, 21.90812152428306, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_102" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (7.91643051908677, -1.578410119581747, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_103" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (13.161904181856631, 26.704277204648044, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_104" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (17.615243384556525, 13.592699137382432, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_105" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (27.37367892598078, -7.04327838808744, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_106" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (51.27511111382494, 5.440896821374949, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_107" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (35.06559334713218, -21.359411438515874, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_108" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (40.77451690621483, -13.492422236725616, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_109" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (38.824653921470514, 6.675980730627678, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_110" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (20.47166185485043, 12.37992731297151, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_111" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (39.03597119219556, -13.30946743599204, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_112" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (33.03834695571519, 10.340966804603525, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_113" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (14.438639288562685, -19.31376625302886, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_114" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (42.39416532779655, 24.58497632937671, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_115" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (45.369732232938865, 6.1414775027995745, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_116" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (6.279329519909584, -1.303470748193572, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_117" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (20.181939219059597, 22.30965315612977, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_118" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (11.928846266005408, 10.011469171784157, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_119" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (13.975460427372898, 17.508536482795314, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_120" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (54.780202629982284, 18.295219336199033, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_121" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (5.759293710971078, 18.04720260835373, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_122" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (39.16491917969348, 21.229941902690058, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_123" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (49.93705023132292, -21.282421801694177, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_124" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (5.928760477530373, -10.58840019186023, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_125" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (30.140455064330187, -2.9782564174031556, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_126" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (37.00701350174091, 0.26439318246555743, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_127" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (31.062155142792992, 11.529303396601108, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_128" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (17.792280054416757, 26.89883813902813, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_129" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (6.922049430885428, -9.760128590717578, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_130" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (16.1162927147523, 13.246841736366484, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_131" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (9.662621661309517, -29.917737647550346, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_132" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (41.58250909533889, -4.168838008462565, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_133" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (33.980482778604305, 28.23241381765525, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_134" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (50.088763649049994, -3.9445359780773224, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_135" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (49.60490179673715, -10.306693913249592, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_136" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (50.69579110829069, 0.7508285198480102, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_137" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (46.4633136788475, -24.544433929849422, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_138" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (36.56441164056852, 22.69811501874777, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_139" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (49.52192065878701, -7.38301366684091, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_140" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (50.80190505874176, -25.061961546250785, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_141" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (22.190388477941372, -20.780472049219963, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_142" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (28.227044248656533, -13.88643150555967, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_143" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (50.26961358364416, 13.056772982343382, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_144" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (20.957206109706338, 26.3957954112471, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_145" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (23.51436834130811, -2.498547905480841, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_146" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (26.727558982004403, 18.781652717588514, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_147" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (28.487416289528188, 7.5807944373711535, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_148" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (37.48766069510208, 11.818199003721261, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_149" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (55.80946870616967, -3.433112424223367, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_150" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (50.45991944534138, -14.651120140307034, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_151" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (16.824925449279327, 19.32666482086165, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_152" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (35.16194554040727, -20.01215867583823, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_153" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (14.74147682504386, -26.399576020405156, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_154" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (40.0420388971897, 7.10728945079228, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_155" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (52.19824336827159, -18.283181185651408, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_156" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (40.597617056703854, -29.66136449711636, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_157" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (8.10599204578561, 6.320592404036809, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_158" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (39.33553338303501, 5.017974316281972, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_159" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (4.434330886445578, 24.217805570116084, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_160" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (36.14746354137712, -15.018618218332076, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_161" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (29.039987995072035, 27.99933761915195, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_162" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (37.76431486218068, -20.2458899212872, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_163" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (16.638234218157976, 12.520021227979434, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_164" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (29.595053760511178, 23.024654031481006, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_165" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (28.81016346925154, 4.594856459084063, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_166" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (43.872575084982905, 19.50141705469563, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_167" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (29.322460095413604, 16.933543653185374, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_168" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (34.215293411155315, 19.79874366525042, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_169" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (22.995515086005025, 1.039278936847026, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_170" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (44.113324690776864, 16.041393723929097, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_171" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (42.03233073411797, -25.521732513022965, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_172" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (14.969373377276472, -25.24280707009773, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_173" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (24.439607678531335, -7.25458028474878, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_174" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (19.73345768837342, -4.555131418936149, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_175" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (30.63466107970515, -18.061689080932606, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_176" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (13.347565389041426, -13.101572205734872, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_177" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (16.512355992117474, 3.3289166228177933, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_178" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (45.613361333616524, -24.219398483583205, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_179" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (54.732368268467006, 4.056878478774763, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_180" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (5.112932139148994, 20.084790797639307, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_181" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (7.3321933484527, 20.676215719722535, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_182" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (15.316605744396313, 8.823434958858833, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_183" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (11.547746310459978, -29.43377831709376, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_184" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (12.931906722320713, 19.15578761792947, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_185" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (21.56779219645397, 9.511350313172038, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_186" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (18.485120317934676, -23.01108111293942, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_187" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (19.278653630418145, -17.30224249838335, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_188" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (54.12121334768827, -0.01148614887963717, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_189" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (27.990877307923046, -9.013193604361938, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_190" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (18.190753780231518, 9.904174441234744, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_191" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (17.060765992911946, -12.26689331575395, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_192" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (24.535767158711234, 6.456396430857026, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_193" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (35.33874600110883, 15.21121890245712, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_194" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (10.979695626355218, -5.93774970318475, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_195" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (6.690107012961681, -26.04849998456108, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_196" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (41.22045517264097, 11.222219746336435, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_197" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (32.557341490549014, -0.8445449462630421, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_198" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (44.715188319070435, -8.731885166535097, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_199" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (8.607770208005775, -28.878398688981633, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_200" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (34.878169638593874, -4.312621212905455, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_201" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (54.07986017832243, 1.7980329894732812, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_202" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (23.250297786665254, -5.124156284337605, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_203" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (55.492235468886015, -8.349686112803738, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_204" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (27.018393838505165, -0.6582703168106576, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_205" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (15.503118265658378, -24.120536738156254, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_206" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (41.0986279774138, 25.670050689417153, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_207" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (47.33741145738644, -19.557847153824902, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_208" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (29.118771514920155, 25.22065742724682, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_209" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (25.179306381788518, 12.88541576192803, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_210" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (18.38007774373049, -16.956775117868524, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_211" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (43.49959587719466, -7.6830602443350315, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_212" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (11.965362624471561, 2.911068766723261, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_213" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (55.34175104269169, -11.273134174754418, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_214" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (22.51940795990582, -22.58366514134456, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_215" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (52.38907545175095, 14.113870901668491, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_216" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (25.62864129233362, 8.408195148509535, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_217" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (48.96071799661039, 24.077685868422456, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_218" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (10.009782447604103, 14.368861096484025, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_219" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (5.290383769954231, -27.335426842683606, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_220" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (13.72933097798066, -13.75086733418475, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_221" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (22.02196217735852, 14.811132920058668, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_222" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (43.44846768694819, -10.146461048099326, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_223" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (46.282602851428614, 27.426028248478033, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_224" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (15.753770092091605, 28.357149115310207, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_225" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (14.449172493532929, -5.574388178666354, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_226" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (31.16888694974916, -21.575718988175645, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_227" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (39.851050079204846, 1.4832169835741453, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_228" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (31.892572770471837, -19.74074091480106, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_229" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (4.270036740896628, -21.992652157722645, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_230" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (19.889178051307404, -15.595943320358254, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_231" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (16.007425897184756, 29.532393585213995, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_232" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (29.855148963442144, -12.11272366633542, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_233" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (7.4310090384461525, -26.15867188059128, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_234" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (53.23093448197296, -12.53049698915757, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_235" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (6.433334481914238, -16.01554677333429, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_236" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (54.458995220085846, -20.872956185356735, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_237" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (9.58520954102767, 8.044759939578952, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_238" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (44.92102616156627, 26.332815361355642, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_239" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (17.28152877849775, 4.445022258452333, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_240" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (22.729573733935208, 23.454875913404656, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_241" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (27.455287291829368, -3.540217591243689, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_242" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (44.487944432212196, -17.893113651057373, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_243" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (18.694514364585277, -28.67954200369781, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_244" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (18.914420608023086, 21.732144944919895, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_245" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (42.63275906628935, 10.534100285147943, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_246" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (34.36266518227313, 9.250555331128659, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_247" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (5.474315006975747, 7.1564123848607935, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_248" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (53.7883769190478, -9.669161340724191, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def Xform "tree_249" (
+        prepend references = @tree.usda@
+    )
+    {
+        matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (47.03481857386066, 16.565013008442605, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+}
+

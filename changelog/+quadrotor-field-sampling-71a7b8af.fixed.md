@@ -1,0 +1,1 @@
+Fix the experimental field navigation preset to sample target speed uniformly, add sample-based cosine optimizer schedules with reproducible resume, and support native online/target Q initialization for controlled warm-start checks.

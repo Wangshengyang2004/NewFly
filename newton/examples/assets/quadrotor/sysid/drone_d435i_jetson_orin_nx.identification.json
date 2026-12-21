@@ -1,0 +1,38 @@
+{
+  "format": "newton.quadrotor.identification.v1",
+  "configuration": "drone_d435i_jetson_orin_nx.json",
+  "attribution": "Adapted from VisFly (MIT); see newton/licenses/VisFly-LICENSE.txt.",
+  "source_sha256": "87f587779377b1d2c4127c8d6bcdcfa6d633bb939c3a00669f42e0346357d6ba",
+  "label": "drone_state",
+  "source_comments": [
+    "kappa: drag coefficient"
+  ],
+  "declared_inactive_parameters": {
+    "motor_omega_min": 200,
+    "rate_i": [
+      [
+        0.0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "velocity_i": 0.01,
+    "position_p": 1,
+    "position_i": 0.01,
+    "thrust_p": 1.0,
+    "thrust_i": 0.0,
+    "thrust_d": 0.0
+  },
+  "maximum_acceleration_gravity_multiple": 2.0,
+  "missing_source_fields": []
+}

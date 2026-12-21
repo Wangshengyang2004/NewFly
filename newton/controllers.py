@@ -20,6 +20,7 @@ from ._src.controllers import (
     ControllerOperationalSpaceModelFree,
     DifferentialIKMethod,
 )
+from ._src.quadrotor.controller import ControllerQuadrotor
 
 __all__ = [
     "ControllerBase",
@@ -29,5 +30,6 @@ __all__ = [
     "ControllerJointImpedanceModelFree",
     "ControllerOperationalSpace",
     "ControllerOperationalSpaceModelFree",
+    "ControllerQuadrotor",
     "DifferentialIKMethod",
 ]

@@ -28,4 +28,5 @@ subclass of :class:`ControllerBase`.
    ControllerJointImpedanceModelFree
    ControllerOperationalSpace
    ControllerOperationalSpaceModelFree
+   ControllerQuadrotor
    DifferentialIKMethod

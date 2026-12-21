@@ -1,0 +1,38 @@
+{
+  "format": "newton.quadrotor.identification.v1",
+  "configuration": "drone_state_fast.json",
+  "attribution": "Adapted from VisFly (MIT); see newton/licenses/VisFly-LICENSE.txt.",
+  "source_sha256": "5f411de355f1b749bcf3c088fe75f0e20874fdbf27962eb832170c0bfc84e7e5",
+  "label": "drone_state",
+  "source_comments": [
+    "kappa: drag coefficient"
+  ],
+  "declared_inactive_parameters": {
+    "motor_omega_min": 200,
+    "rate_i": [
+      [
+        0.0,
+        0,
+        0
+      ],
+      [
+        0,
+        0.0,
+        0
+      ],
+      [
+        0,
+        0,
+        0.0
+      ]
+    ],
+    "velocity_i": 0.01,
+    "position_p": 1,
+    "position_i": 0.01,
+    "thrust_p": 1.0,
+    "thrust_i": 0.0,
+    "thrust_d": 0.0
+  },
+  "maximum_acceleration_gravity_multiple": 2.0,
+  "missing_source_fields": []
+}

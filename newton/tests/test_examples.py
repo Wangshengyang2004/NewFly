@@ -611,6 +611,14 @@ def add_basic_example_test(**kwargs):
     add_example_test(TestBasicExamples, **kwargs)
 
 
+add_basic_example_test(name="basic.example_basic_quadrotor", devices=test_devices, use_viewer=True)
+add_basic_example_test(
+    name="basic.example_basic_quadrotor",
+    devices=test_devices,
+    test_options={"integrator": "rk4"},
+    test_suffix="rk4",
+    use_viewer=True,
+)
 add_basic_example_test(name="basic.example_basic_pendulum", devices=test_devices, use_viewer=True)
 add_basic_example_test(
     name="basic.example_basic_pendulum",

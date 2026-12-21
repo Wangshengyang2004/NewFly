@@ -1,0 +1,2153 @@
+#usda 1.0
+(
+    customLayerData = {
+        double density = 0.07914201183431953
+        string generator = "newton.quadrotor.mixed.v1"
+        string kind = "mixed"
+        int obstacleCount = 214
+        int seed = 42
+    }
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World"
+{
+    def Mesh "Floor" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 1
+        int[] faceVertexCounts = [3, 3]
+        int[] faceVertexIndices = [0, 1, 2, 0, 2, 3]
+        rel material:binding = </World/Floor/Material>
+        normal3f[] normals = [(0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1)] (
+            interpolation = "vertex"
+        )
+        point3f[] points = [(-30, -30, 0), (30, -30, 0), (30, 30, 0), (-30, 30, 0)]
+        color3f[] primvars:displayColor = [(0.65, 0.68, 0.72)]
+        uniform token subdivisionScheme = "none"
+        double3 xformOp:translate = (30, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+
+        def Material "Material"
+        {
+            token outputs:surface.connect = </World/Floor/Material/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.65, 0.68, 0.72)
+                float inputs:roughness = 0.65
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "Ceiling" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 1
+        int[] faceVertexCounts = [3, 3]
+        int[] faceVertexIndices = [0, 1, 2, 0, 2, 3]
+        rel material:binding = </World/Ceiling/Material>
+        normal3f[] normals = [(0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1)] (
+            interpolation = "vertex"
+        )
+        point3f[] points = [(-30, -30, 0), (30, -30, 0), (30, 30, 0), (-30, 30, 0)]
+        color3f[] primvars:displayColor = [(0.65, 0.68, 0.72)]
+        uniform token subdivisionScheme = "none"
+        double3 xformOp:translate = (30, 0, 10)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+
+        def Material "Material"
+        {
+            token outputs:surface.connect = </World/Ceiling/Material/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.65, 0.68, 0.72)
+                float inputs:roughness = 0.65
+                token outputs:surface
+            }
+        }
+    }
+
+    def "Obstacle_0000" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (10.620956561469313, 24.73922115025392, 5.574282648114364)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0001" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (30.05988239172155, -5.761244704655507, 3.3876832381211135)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0002" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (26.33915163489312, 4.40125756129558, 7.991107983230411)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0003" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (42.03997332956098, 16.800005719497136, 2.7829805590564565)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0004" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (51.406858645302066, 10.343743564336883, 5.66462079941251)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0005" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (43.11262717791541, -21.43142515653869, 5.481867560806503)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0006" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (6.365144337074357, 23.07916660636922, 4.376999000355493)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0007" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (15.676187847494525, -4.753112318867988, 6.065724581598764)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0008" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (52.90996241248567, -18.55388154703544, 6.354617808292604)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0009" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (41.1149239948125, -15.401690458205259, 5.401626771916321)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0010" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (30.259013023629777, -22.389487279160843, 7.067377897478033)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0011" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (39.69291703151883, 8.415927859158423, 7.900502455957626)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0012" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (13.221885700316397, -10.41005295707317, 4.515634327404831)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0013" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (44.21789978677238, 14.30256460290451, 5.087498311313185)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0014" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (50.191947314619775, -6.23744932406283, 2.074819267647279)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0015" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (34.75740815810168, 18.255197304738743, 6.77617133786227)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0016" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (33.12380742169977, -13.018760092370238, 5.182070603413944)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0017" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (27.596806561224383, -19.02881187919583, 4.447768582163391)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0018" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (23.77126295122876, -3.6783161701805405, 2.564431778536375)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0019" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (54.07900953441582, -18.321947194630326, 8.506907795078575)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0020" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (9.196611692400289, -16.276666602357338, 4.370043440243339)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0021" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (55.35007960970553, 25.251775178625927, 6.643234383882984)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0022" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (14.072380781105704, 10.746603848734502, 2.194993250945206)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0023" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (29.95385491033323, 7.886744868713841, 7.769297777246195)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0024" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (17.444738708102612, 5.55541606077551, 3.0706505709309857)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0025" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (10.446719014712883, -11.752005058376303, 3.1972519573969422)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0026" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (48.009177832853865, 18.77504441842632, 7.153897163346283)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0027" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (42.99190613827484, -18.496355483862867, 7.475496464851587)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0028" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (45.71401053517935, -0.08390452462940345, 2.6971792601864113)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0029" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (25.89348712082954, -7.69835292655959, 4.818805329048967)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0030" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (32.8421980882201, 14.768471415561272, 6.867959236502639)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0031" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (10.468646923313125, 9.657848146968831, 7.27019440286481)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0032" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (48.26581616299134, 23.812430199085966, 4.274316170223831)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0033" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (16.91410644019996, -1.129461012178382, 5.136155894795434)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0034" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (33.54895112420094, -17.19789009898102, 7.175447694677614)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0035" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (48.46987529440202, -3.3717740671111898, 6.386815859916773)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0036" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (25.489523549355933, 4.610684731520397, 6.697760780156509)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0037" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (53.31781542964691, -10.868167798409306, 5.419602911849158)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0038" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (31.315241945699576, 2.3808710508441138, 1.4415358712429769)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0039" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (28.391450215744328, -25.7159243539192, 7.42383974526824)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0040" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (6.601675889036056, -15.775305378118697, 7.193435235926169)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0041" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (23.723106188885772, -13.25223734342085, 7.682876922364997)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0042" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (42.48157263632037, 14.7947781003082, 2.599174862964377)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0043" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (35.50382149565952, -18.647094211156393, 3.226384202488575)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0044" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (41.24981151861904, 4.676820653771561, 6.461602190645912)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0045" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (40.78684806687881, -24.673197786711633, 2.1388405674916786)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0046" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (5.676530236809453, -8.543531207175349, 9.313021703365516)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0047" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (17.493301811216227, -23.062222059312703, 4.2628680821340845)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0048" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (12.393741376415822, -5.503447267616977, 6.315875202144942)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0049" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (5.413022178870889, -12.38188269374912, 7.32542653092826)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0050" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (11.447745327793687, -2.5660024928405214, 4.367779328900493)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0051" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (48.631507867831985, 12.700444046009537, 3.3721923973969945)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0052" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (44.10218791478189, -1.3259571334874671, 5.65244677338948)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0053" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (54.75515263590052, 20.63508740104558, 5.728904363732457)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0054" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (6.453355925006744, -7.985243977717833, 4.454839865748783)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0055" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (24.539633968011003, -5.9961124311697205, 5.61064853520625)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0056" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (29.470316106309813, 3.1562011222282287, 8.918432326098452)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0057" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (21.413846484715467, -4.3269952914818255, 4.7087623096393685)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0058" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (20.58662523596411, 2.0584907650672974, 2.270679626755682)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0059" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (36.10838726695123, -22.51188106305274, 4.017647863064031)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0060" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (27.143508180715507, 10.64570264496691, 4.0469628433380676)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0061" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (12.10758639925208, -1.398975023766834, 2.7866521581573194)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0062" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (27.88655576218277, 17.411044544709313, 1.9658435049909941)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0063" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (52.78457673687412, 20.543833326280513, 6.107372440362063)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0064" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (17.755955018637238, 16.013017116429793, 4.036866525253416)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0065" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (23.864841081675056, -5.453595752851346, 7.729390351134846)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0066" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (5.14209058045695, -19.340801763842776, 2.692370708227467)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0067" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (12.090782735396619, 0.11613310370208296, 2.593547030628934)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0068" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (21.297145940559265, 1.5181968424955627, 6.5210273780015475)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0069" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (32.81313248053877, -22.43713648896757, 8.42932446726083)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0070" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (22.982895057110085, -1.9054673309375332, 3.6686801412289274)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0071" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (28.770790655120454, -8.665992466385202, 2.6167048131638238)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0072" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (17.517520907500945, -24.405435126459558, 3.114596809226523)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0073" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (20.16295944340184, -13.75332183929936, 5.132073808199074)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0074" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (17.366252932478158, 22.042194111119514, 4.747333129974168)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0075" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (38.759230266270954, 3.729855483011086, 3.556639039127205)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0076" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (11.060742325358495, -6.610431455085347, 2.2710387019365585)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0077" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (44.91332726250875, -2.219443802042008, 4.8889480419576845)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0078" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (7.5177853964997325, 9.389374662812045, 9.133991128720476)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0079" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (34.99409713135232, 23.812075800467923, 5.915115204515979)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0080" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (35.787891390518624, 22.075572169432725, 4.959559009657566)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0081" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (4.720398270536978, 1.710527269646196, 1.496228666266545)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0082" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (38.52894044666607, -15.84922864248009, 3.5146177432975234)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0083" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (27.092335991197857, 11.727010048986614, 3.358191596596342)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0084" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (19.426788461195024, 1.1975045781389149, 6.588821315643406)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0085" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (53.14205966164154, -3.592053815963993, 7.260264783587716)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0086" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (24.19166813015512, 13.422478347723569, 8.213134828531508)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0087" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (25.571845001332388, -15.179045379937103, 7.907411649504525)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0088" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (13.868041791940998, 19.87767091292161, 7.894200098627195)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0089" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (31.81027182343436, -9.769284872565684, 7.717994796607888)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0090" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (36.65693544066174, 1.019528632881503, 2.430932843017306)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0091" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (45.657052915651505, -2.758198101151649, 2.8267612155668314)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0092" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (52.03661897980991, -6.998494119502187, 3.8267991588561974)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0093" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (7.785153906130194, -7.630504190071637, 5.317389524386769)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0094" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (43.91054283005091, -0.7580506071795057, 2.581867332232876)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0095" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (35.030683849696516, 5.833424296986053, 7.074781746812855)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0096" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (33.77482510988024, -18.894631948444708, 5.700537074463854)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0097" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (26.615129306096183, -6.695935880980532, 5.25418641381323)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0098" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (5.74703120486116, -11.98245096596899, 2.991867940203747)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0099" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (24.88350116411473, -7.158300128967202, 3.519532846401184)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0100" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (18.92663921044393, 15.135982516527612, 2.2824961998580644)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0101" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (16.417696017237386, 6.510934915481759, 7.815465262358389)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0102" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (48.970833948711565, 23.144015456216664, 5.7580507405509636)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0103" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (44.77919362531586, 9.321118202823271, 6.4107765651178)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0104" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (34.14057657109237, -4.899791945439738, 3.7761971774601544)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0105" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (36.77439245983668, -23.93827900035993, 3.8412737337944947)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0106" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (40.264366578585836, -25.351933298652607, 4.429129786559203)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0107" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (41.645990758034436, 17.86663818201862, 7.3401347456963135)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0108" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (53.47053665469072, -13.555005121160836, 7.1788239013965445)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0109" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (38.35465560290498, 16.21418203637112, 3.24088116508419)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0110" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (40.54238215192933, 20.19355807649221, 8.973849710642892)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0111" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (55.20115293594587, -1.7278076615200995, 2.723932024662118)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0112" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (49.93015556689874, -9.54278326001111, 7.376732494541782)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0113" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (39.668473588004666, 23.354886678474223, 2.6023738738988555)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0114" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (24.296235989274365, -20.962204229090787, 2.8808583003618)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0115" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (15.652905061625342, 18.405921291478784, 7.771828288543656)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0116" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (29.081564651653398, 5.359694798283467, 2.115428651114787)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0117" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (26.145130250996605, -17.877277810073636, 4.4814075878598185)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0118" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (45.99484142218858, 12.440741709800449, 4.699155799664757)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0119" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (9.239222414245592, 20.789232939035948, 2.962071784185677)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0120" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (32.000965339623356, -12.692730616330303, 6.261471208015919)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0121" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (39.23339029294996, -20.681790919500564, 7.108007896413223)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0122" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (23.08954712261871, 2.4269541706731736, 7.247450839133431)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0123" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (25.22388359744108, 3.9841414863181974, 4.035932874419366)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0124" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (36.04414830971386, -20.50324262135624, 5.185102365726887)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0125" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (49.07016404104743, 7.833577944049324, 3.490438423193909)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0126" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (21.67208021433354, -23.39742178681547, 2.703168513951309)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0127" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (53.63507810755948, -10.715488284638973, 1.951286565667317)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0128" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (30.90916977928086, 4.793877160666931, 7.640114064845088)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0129" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (22.19419248039976, 6.787079082316318, 8.10391062884464)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0130" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (37.10595466021672, 0.47311004660513234, 6.664152279966153)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0131" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (10.798571317420269, -10.390585653382994, 5.105969127726374)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0132" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (26.739334326843714, 18.520449383233164, 4.943647493071231)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0133" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (46.967210753302076, 16.791339323185554, 5.178473997094988)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0134" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (20.39135629491463, 22.398471156087773, 5.292544108616714)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0135" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (48.807730458352644, 5.997629488256415, 4.607378508186142)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0136" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (28.103818823189965, 18.303011454193637, 2.790528997352405)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0137" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (21.38012695371131, 13.488418836709812, 2.7539831172112157)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0138" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (45.3087569552632, -4.2338257351752056, 9.07024744261115)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0139" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (41.97415597566173, 16.734088264807305, 4.856246076690804)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0140" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (34.42585451046207, -19.8141850909539, 7.719233149431133)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0141" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (51.35893981908953, -3.2699766063225084, 2.30861502168088)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0142" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (32.41839526717884, 24.9112308930794, 5.326499312239601)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0143" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (22.14832302864798, -20.773923826788476, 3.2463035201092354)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0144" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (39.4192121513299, 23.838831643670837, 2.7786614551394138)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0145" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (6.907407789944344, 18.92275295997768, 0.7704912088506091)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0146" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (32.29753704527771, -17.314103999676707, 1.9516264859216905)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0147" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (41.323252505247446, -21.256597852074407, 7.501090445775175)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0148" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (20.338282288377883, -13.404637376442482, 3.9291979488939903)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0149" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (4.761938178600811, 8.067718867342187, 5.648775271487549)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0150" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (15.609773820919122, 19.592081814596526, 4.790084791935638)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0151" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (33.78988462775845, -9.80597860640959, 4.40270747147167)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0152" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (9.200834271165093, 11.051155058672649, 5.255088730768545)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0153" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (51.37058099455182, 4.233184546357393, 3.123433667692049)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0154" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (17.192257445559452, -21.80400741360274, 7.931623391117459)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0155" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (22.765264705961556, -11.373756646782672, 6.909847212223178)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0156" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (44.901634662284614, 21.23517700050745, 6.932917061852122)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0157" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (14.064776460883508, -12.586134215986384, 4.812555782083715)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0158" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (21.246744868212065, -15.167100095505662, 2.223016977010688)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0159" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (46.94257543696038, 9.65932872395927, 8.365326866188543)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0160" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (35.12693206970974, 13.170311584517734, 4.048322404290365)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0161" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (51.8371026555125, -14.530973923837317, 1.4008535175754702)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0162" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (29.611364995556862, 6.978669549338491, 4.0544220608637715)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0163" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (44.168122259634835, 20.86363599462878, 7.355656243967075)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0164" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (8.527057192710469, -14.936536384792982, 5.736252469929249)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0165" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (38.45653305216883, -10.315204225147076, 6.505031508469158)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0166" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (14.86155019147295, 19.202422749583064, 6.761812303174264)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0167" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (47.364535933142776, -8.523907281361588, 3.2717276664832555)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0168" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (42.68626666806996, -0.30960312375628973, 7.542699896559081)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0169" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (19.124967767831173, 6.099793714304123, 4.441906426283353)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0170" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (18.05546360357968, -8.32847192389966, 5.834081895584988)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0171" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (45.56870221394879, 7.605982414834408, 2.0138526355204522)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0172" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (10.462491607412833, 23.714232849563167, 8.946947987289423)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0173" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (43.74753696550585, -14.505361156173056, 3.6853783157849307)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0174" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (47.125438428638155, -11.36322933102824, 1.4965048523212419)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0175" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (8.726368674466201, -12.601129282979494, 4.666096332292112)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0176" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (19.017447425217043, -17.587378827466694, 2.7741803430922505)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0177" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (30.59124500861357, 10.013556578649514, 2.913960260945454)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0178" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (37.0860657021039, -18.819327122313044, 6.058262504241681)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0179" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (12.015454085426775, 12.54374557716141, 4.0363465241320995)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0180" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (8.515311144520815, 12.950971568137028, 7.531114700929971)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0181" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (16.015533609097595, 2.561580958094641, 3.9149389676484203)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0182" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (51.85245878102465, 16.595323726876153, 6.357080770303407)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0183" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (54.91200390691286, 12.333411771964116, 4.766596580929446)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0184" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (13.76813105703199, 13.803556628847467, 5.959707806775673)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0185" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (11.718205309921988, 8.647250395470572, 5.598172140295942)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0186" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (18.49756799662535, 15.704424470735617, 4.755055754830984)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0187" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (13.895866450794555, -21.03138008593331, 7.700366567746623)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0188" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (23.01605002135394, 2.937348033908183, 3.5844227847946026)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0189" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (48.07895641347953, -24.806718198431913, 2.0951195112434533)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0190" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (16.07384717813565, -16.71835786987299, 6.06856436527897)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0191" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (6.076324143774009, -14.59879338588637, 7.076045367847453)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0192" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (28.831074220372553, -17.01809353036284, 0.8622836594593138)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0193" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (45.415113785780505, 8.445631224450722, 4.697796130536084)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0194" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (37.64630445869159, 21.758264242370352, 7.3549261381239575)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0195" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (50.17254724995154, 11.04479373344897, 6.497711713537205)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0196" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (14.303774787065084, -5.166135001375693, 9.426269448478655)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0197" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (30.943471460473663, 19.34078280265539, 5.2827243043751935)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0198" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (9.933855574674485, 7.357897348737531, 5.959974312806907)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0199" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (9.577963085155691, -0.6347553894275464, 3.419842249103425)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0200" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (43.53230761372012, 14.194560556612778, 7.685213597995954)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0201" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (19.84321688882069, 0.9125545929662664, 4.198012931339218)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0202" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (16.202342771686293, 0.4167813339662878, 6.908085701493029)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0203" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (31.490292294606533, -23.250664957066384, 4.418841224714491)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0204" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (38.00511154515548, 22.277051975410856, 5.556370370566994)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0205" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_2>
+    )
+    {
+        double3 xformOp:translate = (47.65816593026068, 10.484718641101338, 6.978042815193916)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0206" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (7.983291825706683, -8.656988451747988, 5.053604910508126)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0207" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (38.22346496336812, -21.944140748502004, 7.442517961457051)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0208" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_1>
+    )
+    {
+        double3 xformOp:translate = (51.07287362846183, 3.5863622869850005, 4.515805927566861)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0209" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_3>
+    )
+    {
+        double3 xformOp:translate = (13.544960400475198, -2.6197220008809943, 6.176574385146601)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0210" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (27.86152938010794, 15.069572937185846, 4.054174599800325)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0211" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_4>
+    )
+    {
+        double3 xformOp:translate = (49.4069454449749, 22.10740278139908, 4.448940009386078)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0212" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (53.53719669574924, 11.46353552347216, 4.640300649401315)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Obstacle_0213" (
+        instanceable = true
+        prepend references = </Prototypes/Shape_0>
+    )
+    {
+        double3 xformOp:translate = (37.10168916141176, -23.676172764230078, 2.7548421098737115)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+}
+
+def "Prototypes"
+{
+    def Mesh "Shape_0" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 1
+        int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+        int[] faceVertexIndices = [0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6, 8, 10, 9, 8, 11, 10, 12, 13, 14, 12, 14, 15, 16, 17, 18, 16, 18, 19, 20, 22, 21, 20, 23, 22]
+        rel material:binding = </Prototypes/Shape_0/Material>
+        normal3f[] normals = [(-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1)] (
+            interpolation = "vertex"
+        )
+        point3f[] points = [(-0.5, -0.5, -2), (-0.5, -0.5, 2), (-0.5, 0.5, 2), (-0.5, 0.5, -2), (0.5, -0.5, -2), (0.5, -0.5, 2), (0.5, 0.5, 2), (0.5, 0.5, -2), (-0.5, -0.5, -2), (-0.5, -0.5, 2), (0.5, -0.5, 2), (0.5, -0.5, -2), (-0.5, 0.5, -2), (-0.5, 0.5, 2), (0.5, 0.5, 2), (0.5, 0.5, -2), (-0.5, -0.5, -2), (-0.5, 0.5, -2), (0.5, 0.5, -2), (0.5, -0.5, -2), (-0.5, -0.5, 2), (-0.5, 0.5, 2), (0.5, 0.5, 2), (0.5, -0.5, 2)]
+        color3f[] primvars:displayColor = [(0.13, 0.32, 0.45)]
+        uniform token subdivisionScheme = "none"
+
+        def Material "Material"
+        {
+            token outputs:surface.connect = </Prototypes/Shape_0/Material/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.13, 0.32, 0.45)
+                float inputs:roughness = 0.65
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "Shape_1" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 1
+        int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+        int[] faceVertexIndices = [0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6, 8, 10, 9, 8, 11, 10, 12, 13, 14, 12, 14, 15, 16, 17, 18, 16, 18, 19, 20, 22, 21, 20, 23, 22]
+        rel material:binding = </Prototypes/Shape_1/Material>
+        normal3f[] normals = [(-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1)] (
+            interpolation = "vertex"
+        )
+        point3f[] points = [(-0.25, -0.25, -2), (-0.25, -0.25, 2), (-0.25, 0.25, 2), (-0.25, 0.25, -2), (0.25, -0.25, -2), (0.25, -0.25, 2), (0.25, 0.25, 2), (0.25, 0.25, -2), (-0.25, -0.25, -2), (-0.25, -0.25, 2), (0.25, -0.25, 2), (0.25, -0.25, -2), (-0.25, 0.25, -2), (-0.25, 0.25, 2), (0.25, 0.25, 2), (0.25, 0.25, -2), (-0.25, -0.25, -2), (-0.25, 0.25, -2), (0.25, 0.25, -2), (0.25, -0.25, -2), (-0.25, -0.25, 2), (-0.25, 0.25, 2), (0.25, 0.25, 2), (0.25, -0.25, 2)]
+        color3f[] primvars:displayColor = [(0.13, 0.32, 0.45)]
+        uniform token subdivisionScheme = "none"
+
+        def Material "Material"
+        {
+            token outputs:surface.connect = </Prototypes/Shape_1/Material/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.13, 0.32, 0.45)
+                float inputs:roughness = 0.65
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "Shape_2" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 1
+        int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+        int[] faceVertexIndices = [0, 1, 17, 17, 1, 18, 1, 2, 18, 18, 2, 19, 2, 3, 19, 19, 3, 20, 3, 4, 20, 20, 4, 21, 4, 5, 21, 21, 5, 22, 5, 6, 22, 22, 6, 23, 6, 7, 23, 23, 7, 24, 7, 8, 24, 24, 8, 25, 8, 9, 25, 25, 9, 26, 9, 10, 26, 26, 10, 27, 10, 11, 27, 27, 11, 28, 11, 12, 28, 28, 12, 29, 12, 13, 29, 29, 13, 30, 13, 14, 30, 30, 14, 31, 14, 15, 31, 31, 15, 32, 15, 16, 32, 32, 16, 33, 17, 18, 34, 34, 18, 35, 18, 19, 35, 35, 19, 36, 19, 20, 36, 36, 20, 37, 20, 21, 37, 37, 21, 38, 21, 22, 38, 38, 22, 39, 22, 23, 39, 39, 23, 40, 23, 24, 40, 40, 24, 41, 24, 25, 41, 41, 25, 42, 25, 26, 42, 42, 26, 43, 26, 27, 43, 43, 27, 44, 27, 28, 44, 44, 28, 45, 28, 29, 45, 45, 29, 46, 29, 30, 46, 46, 30, 47, 30, 31, 47, 47, 31, 48, 31, 32, 48, 48, 32, 49, 32, 33, 49, 49, 33, 50, 34, 35, 51, 51, 35, 52, 35, 36, 52, 52, 36, 53, 36, 37, 53, 53, 37, 54, 37, 38, 54, 54, 38, 55, 38, 39, 55, 55, 39, 56, 39, 40, 56, 56, 40, 57, 40, 41, 57, 57, 41, 58, 41, 42, 58, 58, 42, 59, 42, 43, 59, 59, 43, 60, 43, 44, 60, 60, 44, 61, 44, 45, 61, 61, 45, 62, 45, 46, 62, 62, 46, 63, 46, 47, 63, 63, 47, 64, 47, 48, 64, 64, 48, 65, 48, 49, 65, 65, 49, 66, 49, 50, 66, 66, 50, 67, 51, 52, 68, 68, 52, 69, 52, 53, 69, 69, 53, 70, 53, 54, 70, 70, 54, 71, 54, 55, 71, 71, 55, 72, 55, 56, 72, 72, 56, 73, 56, 57, 73, 73, 57, 74, 57, 58, 74, 74, 58, 75, 58, 59, 75, 75, 59, 76, 59, 60, 76, 76, 60, 77, 60, 61, 77, 77, 61, 78, 61, 62, 78, 78, 62, 79, 62, 63, 79, 79, 63, 80, 63, 64, 80, 80, 64, 81, 64, 65, 81, 81, 65, 82, 65, 66, 82, 82, 66, 83, 66, 67, 83, 83, 67, 84, 68, 69, 85, 85, 69, 86, 69, 70, 86, 86, 70, 87, 70, 71, 87, 87, 71, 88, 71, 72, 88, 88, 72, 89, 72, 73, 89, 89, 73, 90, 73, 74, 90, 90, 74, 91, 74, 75, 91, 91, 75, 92, 75, 76, 92, 92, 76, 93, 76, 77, 93, 93, 77, 94, 77, 78, 94, 94, 78, 95, 78, 79, 95, 95, 79, 96, 79, 80, 96, 96, 80, 97, 80, 81, 97, 97, 81, 98, 81, 82, 98, 98, 82, 99, 82, 83, 99, 99, 83, 100, 83, 84, 100, 100, 84, 101, 85, 86, 102, 102, 86, 103, 86, 87, 103, 103, 87, 104, 87, 88, 104, 104, 88, 105, 88, 89, 105, 105, 89, 106, 89, 90, 106, 106, 90, 107, 90, 91, 107, 107, 91, 108, 91, 92, 108, 108, 92, 109, 92, 93, 109, 109, 93, 110, 93, 94, 110, 110, 94, 111, 94, 95, 111, 111, 95, 112, 95, 96, 112, 112, 96, 113, 96, 97, 113, 113, 97, 114, 97, 98, 114, 114, 98, 115, 98, 99, 115, 115, 99, 116, 99, 100, 116, 116, 100, 117, 100, 101, 117, 117, 101, 118, 102, 103, 119, 119, 103, 120, 103, 104, 120, 120, 104, 121, 104, 105, 121, 121, 105, 122, 105, 106, 122, 122, 106, 123, 106, 107, 123, 123, 107, 124, 107, 108, 124, 124, 108, 125, 108, 109, 125, 125, 109, 126, 109, 110, 126, 126, 110, 127, 110, 111, 127, 127, 111, 128, 111, 112, 128, 128, 112, 129, 112, 113, 129, 129, 113, 130, 113, 114, 130, 130, 114, 131, 114, 115, 131, 131, 115, 132, 115, 116, 132, 132, 116, 133, 116, 117, 133, 133, 117, 134, 117, 118, 134, 134, 118, 135, 119, 120, 136, 136, 120, 137, 120, 121, 137, 137, 121, 138, 121, 122, 138, 138, 122, 139, 122, 123, 139, 139, 123, 140, 123, 124, 140, 140, 124, 141, 124, 125, 141, 141, 125, 142, 125, 126, 142, 142, 126, 143, 126, 127, 143, 143, 127, 144, 127, 128, 144, 144, 128, 145, 128, 129, 145, 145, 129, 146, 129, 130, 146, 146, 130, 147, 130, 131, 147, 147, 131, 148, 131, 132, 148, 148, 132, 149, 132, 133, 149, 149, 133, 150, 133, 134, 150, 150, 134, 151, 134, 135, 151, 151, 135, 152]
+        rel material:binding = </Prototypes/Shape_2/Material>
+        normal3f[] normals = [(0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-0, 1, 0), (-0, 1, 0), (-0, 1, 0), (-0, 1, 0), (-0, 1, -0), (-0, 1, -0), (-0, 1, -0), (-0, 1, -0), (0, 1, -0), (0, 1, -0), (0, 1, -0), (0, 1, -0), (0.38268343, 0.9238795, 0), (0.35355338, 0.9238795, 0.14644662), (0.27059805, 0.9238795, 0.27059805), (0.14644662, 0.9238795, 0.35355338), (2.3432602e-17, 0.9238795, 0.38268343), (-0.14644662, 0.9238795, 0.35355338), (-0.27059805, 0.9238795, 0.27059805), (-0.35355338, 0.9238795, 0.14644662), (-0.38268343, 0.9238795, 4.6865205e-17), (-0.35355338, 0.9238795, -0.14644662), (-0.27059805, 0.9238795, -0.27059805), (-0.14644662, 0.9238795, -0.35355338), (-7.0297805e-17, 0.9238795, -0.38268343), (0.14644662, 0.9238795, -0.35355338), (0.27059805, 0.9238795, -0.27059805), (0.35355338, 0.9238795, -0.14644662), (0.38268343, 0.9238795, -9.373041e-17), (0.70710677, 0.70710677, 0), (0.6532815, 0.70710677, 0.27059805), (0.5, 0.70710677, 0.5), (0.27059805, 0.70710677, 0.6532815), (4.3297803e-17, 0.70710677, 0.70710677), (-0.27059805, 0.70710677, 0.6532815), (-0.5, 0.70710677, 0.5), (-0.6532815, 0.70710677, 0.27059805), (-0.70710677, 0.70710677, 8.6595606e-17), (-0.6532815, 0.70710677, -0.27059805), (-0.5, 0.70710677, -0.5), (-0.27059805, 0.70710677, -0.6532815), (-1.298934e-16, 0.70710677, -0.70710677), (0.27059805, 0.70710677, -0.6532815), (0.5, 0.70710677, -0.5), (0.6532815, 0.70710677, -0.27059805), (0.70710677, 0.70710677, -1.7319121e-16), (0.9238795, 0.38268343, 0), (0.8535534, 0.38268343, 0.35355338), (0.6532815, 0.38268343, 0.6532815), (0.35355338, 0.38268343, 0.8535534), (5.6571306e-17, 0.38268343, 0.9238795), (-0.35355338, 0.38268343, 0.8535534), (-0.6532815, 0.38268343, 0.6532815), (-0.8535534, 0.38268343, 0.35355338), (-0.9238795, 0.38268343, 1.1314261e-16), (-0.8535534, 0.38268343, -0.35355338), (-0.6532815, 0.38268343, -0.6532815), (-0.35355338, 0.38268343, -0.8535534), (-1.6971392e-16, 0.38268343, -0.9238795), (0.35355338, 0.38268343, -0.8535534), (0.6532815, 0.38268343, -0.6532815), (0.8535534, 0.38268343, -0.35355338), (0.9238795, 0.38268343, -2.2628522e-16), (1, 6.123234e-17, 0), (0.9238795, 6.123234e-17, 0.38268343), (0.70710677, 6.123234e-17, 0.70710677), (0.38268343, 6.123234e-17, 0.9238795), (6.123234e-17, 6.123234e-17, 1), (-0.38268343, 6.123234e-17, 0.9238795), (-0.70710677, 6.123234e-17, 0.70710677), (-0.9238795, 6.123234e-17, 0.38268343), (-1, 6.123234e-17, 1.2246469e-16), (-0.9238795, 6.123234e-17, -0.38268343), (-0.70710677, 6.123234e-17, -0.70710677), (-0.38268343, 6.123234e-17, -0.9238795), (-1.8369701e-16, 6.123234e-17, -1), (0.38268343, 6.123234e-17, -0.9238795), (0.70710677, 6.123234e-17, -0.70710677), (0.9238795, 6.123234e-17, -0.38268343), (1, 6.123234e-17, -2.4492937e-16), (0.9238795, -0.38268343, 0), (0.8535534, -0.38268343, 0.35355338), (0.6532815, -0.38268343, 0.6532815), (0.35355338, -0.38268343, 0.8535534), (5.6571306e-17, -0.38268343, 0.9238795), (-0.35355338, -0.38268343, 0.8535534), (-0.6532815, -0.38268343, 0.6532815), (-0.8535534, -0.38268343, 0.35355338), (-0.9238795, -0.38268343, 1.1314261e-16), (-0.8535534, -0.38268343, -0.35355338), (-0.6532815, -0.38268343, -0.6532815), (-0.35355338, -0.38268343, -0.8535534), (-1.6971392e-16, -0.38268343, -0.9238795), (0.35355338, -0.38268343, -0.8535534), (0.6532815, -0.38268343, -0.6532815), (0.8535534, -0.38268343, -0.35355338), (0.9238795, -0.38268343, -2.2628522e-16), (0.70710677, -0.70710677, 0), (0.6532815, -0.70710677, 0.27059805), (0.5, -0.70710677, 0.5), (0.27059805, -0.70710677, 0.6532815), (4.3297803e-17, -0.70710677, 0.70710677), (-0.27059805, -0.70710677, 0.6532815), (-0.5, -0.70710677, 0.5), (-0.6532815, -0.70710677, 0.27059805), (-0.70710677, -0.70710677, 8.6595606e-17), (-0.6532815, -0.70710677, -0.27059805), (-0.5, -0.70710677, -0.5), (-0.27059805, -0.70710677, -0.6532815), (-1.298934e-16, -0.70710677, -0.70710677), (0.27059805, -0.70710677, -0.6532815), (0.5, -0.70710677, -0.5), (0.6532815, -0.70710677, -0.27059805), (0.70710677, -0.70710677, -1.7319121e-16), (0.38268343, -0.9238795, 0), (0.35355338, -0.9238795, 0.14644662), (0.27059805, -0.9238795, 0.27059805), (0.14644662, -0.9238795, 0.35355338), (2.3432602e-17, -0.9238795, 0.38268343), (-0.14644662, -0.9238795, 0.35355338), (-0.27059805, -0.9238795, 0.27059805), (-0.35355338, -0.9238795, 0.14644662), (-0.38268343, -0.9238795, 4.6865205e-17), (-0.35355338, -0.9238795, -0.14644662), (-0.27059805, -0.9238795, -0.27059805), (-0.14644662, -0.9238795, -0.35355338), (-7.0297805e-17, -0.9238795, -0.38268343), (0.14644662, -0.9238795, -0.35355338), (0.27059805, -0.9238795, -0.27059805), (0.35355338, -0.9238795, -0.14644662), (0.38268343, -0.9238795, -9.373041e-17), (1.2246469e-16, -1, 0), (1.1314261e-16, -1, 4.6865205e-17), (8.6595606e-17, -1, 8.6595606e-17), (4.6865205e-17, -1, 1.1314261e-16), (7.498799e-33, -1, 1.2246469e-16), (-4.6865205e-17, -1, 1.1314261e-16), (-8.6595606e-17, -1, 8.6595606e-17), (-1.1314261e-16, -1, 4.6865205e-17), (-1.2246469e-16, -1, 1.4997598e-32), (-1.1314261e-16, -1, -4.6865205e-17), (-8.6595606e-17, -1, -8.6595606e-17), (-4.6865205e-17, -1, -1.1314261e-16), (-2.2496396e-32, -1, -1.2246469e-16), (4.6865205e-17, -1, -1.1314261e-16), (8.6595606e-17, -1, -8.6595606e-17), (1.1314261e-16, -1, -4.6865205e-17), (1.2246469e-16, -1, -2.9995195e-32)] (
+            interpolation = "vertex"
+        )
+        point3f[] points = [(0, 0.5, 0), (0, 0.5, 0), (0, 0.5, 0), (0, 0.5, 0), (0, 0.5, 0), (-0, 0.5, 0), (-0, 0.5, 0), (-0, 0.5, 0), (-0, 0.5, 0), (-0, 0.5, -0), (-0, 0.5, -0), (-0, 0.5, -0), (-0, 0.5, -0), (0, 0.5, -0), (0, 0.5, -0), (0, 0.5, -0), (0, 0.5, -0), (0.19134171, 0.46193975, 0), (0.17677669, 0.46193975, 0.07322331), (0.13529903, 0.46193975, 0.13529903), (0.07322331, 0.46193975, 0.17677669), (1.1716301e-17, 0.46193975, 0.19134171), (-0.07322331, 0.46193975, 0.17677669), (-0.13529903, 0.46193975, 0.13529903), (-0.17677669, 0.46193975, 0.07322331), (-0.19134171, 0.46193975, 2.3432602e-17), (-0.17677669, 0.46193975, -0.07322331), (-0.13529903, 0.46193975, -0.13529903), (-0.07322331, 0.46193975, -0.17677669), (-3.5148903e-17, 0.46193975, -0.19134171), (0.07322331, 0.46193975, -0.17677669), (0.13529903, 0.46193975, -0.13529903), (0.17677669, 0.46193975, -0.07322331), (0.19134171, 0.46193975, -4.6865205e-17), (0.35355338, 0.35355338, 0), (0.32664075, 0.35355338, 0.13529903), (0.25, 0.35355338, 0.25), (0.13529903, 0.35355338, 0.32664075), (2.1648902e-17, 0.35355338, 0.35355338), (-0.13529903, 0.35355338, 0.32664075), (-0.25, 0.35355338, 0.25), (-0.32664075, 0.35355338, 0.13529903), (-0.35355338, 0.35355338, 4.3297803e-17), (-0.32664075, 0.35355338, -0.13529903), (-0.25, 0.35355338, -0.25), (-0.13529903, 0.35355338, -0.32664075), (-6.49467e-17, 0.35355338, -0.35355338), (0.13529903, 0.35355338, -0.32664075), (0.25, 0.35355338, -0.25), (0.32664075, 0.35355338, -0.13529903), (0.35355338, 0.35355338, -8.6595606e-17), (0.46193975, 0.19134171, 0), (0.4267767, 0.19134171, 0.17677669), (0.32664075, 0.19134171, 0.32664075), (0.17677669, 0.19134171, 0.4267767), (2.8285653e-17, 0.19134171, 0.46193975), (-0.17677669, 0.19134171, 0.4267767), (-0.32664075, 0.19134171, 0.32664075), (-0.4267767, 0.19134171, 0.17677669), (-0.46193975, 0.19134171, 5.6571306e-17), (-0.4267767, 0.19134171, -0.17677669), (-0.32664075, 0.19134171, -0.32664075), (-0.17677669, 0.19134171, -0.4267767), (-8.485696e-17, 0.19134171, -0.46193975), (0.17677669, 0.19134171, -0.4267767), (0.32664075, 0.19134171, -0.32664075), (0.4267767, 0.19134171, -0.17677669), (0.46193975, 0.19134171, -1.1314261e-16), (0.5, 3.061617e-17, 0), (0.46193975, 3.061617e-17, 0.19134171), (0.35355338, 3.061617e-17, 0.35355338), (0.19134171, 3.061617e-17, 0.46193975), (3.061617e-17, 3.061617e-17, 0.5), (-0.19134171, 3.061617e-17, 0.46193975), (-0.35355338, 3.061617e-17, 0.35355338), (-0.46193975, 3.061617e-17, 0.19134171), (-0.5, 3.061617e-17, 6.123234e-17), (-0.46193975, 3.061617e-17, -0.19134171), (-0.35355338, 3.061617e-17, -0.35355338), (-0.19134171, 3.061617e-17, -0.46193975), (-9.184851e-17, 3.061617e-17, -0.5), (0.19134171, 3.061617e-17, -0.46193975), (0.35355338, 3.061617e-17, -0.35355338), (0.46193975, 3.061617e-17, -0.19134171), (0.5, 3.061617e-17, -1.2246469e-16), (0.46193975, -0.19134171, 0), (0.4267767, -0.19134171, 0.17677669), (0.32664075, -0.19134171, 0.32664075), (0.17677669, -0.19134171, 0.4267767), (2.8285653e-17, -0.19134171, 0.46193975), (-0.17677669, -0.19134171, 0.4267767), (-0.32664075, -0.19134171, 0.32664075), (-0.4267767, -0.19134171, 0.17677669), (-0.46193975, -0.19134171, 5.6571306e-17), (-0.4267767, -0.19134171, -0.17677669), (-0.32664075, -0.19134171, -0.32664075), (-0.17677669, -0.19134171, -0.4267767), (-8.485696e-17, -0.19134171, -0.46193975), (0.17677669, -0.19134171, -0.4267767), (0.32664075, -0.19134171, -0.32664075), (0.4267767, -0.19134171, -0.17677669), (0.46193975, -0.19134171, -1.1314261e-16), (0.35355338, -0.35355338, 0), (0.32664075, -0.35355338, 0.13529903), (0.25, -0.35355338, 0.25), (0.13529903, -0.35355338, 0.32664075), (2.1648902e-17, -0.35355338, 0.35355338), (-0.13529903, -0.35355338, 0.32664075), (-0.25, -0.35355338, 0.25), (-0.32664075, -0.35355338, 0.13529903), (-0.35355338, -0.35355338, 4.3297803e-17), (-0.32664075, -0.35355338, -0.13529903), (-0.25, -0.35355338, -0.25), (-0.13529903, -0.35355338, -0.32664075), (-6.49467e-17, -0.35355338, -0.35355338), (0.13529903, -0.35355338, -0.32664075), (0.25, -0.35355338, -0.25), (0.32664075, -0.35355338, -0.13529903), (0.35355338, -0.35355338, -8.6595606e-17), (0.19134171, -0.46193975, 0), (0.17677669, -0.46193975, 0.07322331), (0.13529903, -0.46193975, 0.13529903), (0.07322331, -0.46193975, 0.17677669), (1.1716301e-17, -0.46193975, 0.19134171), (-0.07322331, -0.46193975, 0.17677669), (-0.13529903, -0.46193975, 0.13529903), (-0.17677669, -0.46193975, 0.07322331), (-0.19134171, -0.46193975, 2.3432602e-17), (-0.17677669, -0.46193975, -0.07322331), (-0.13529903, -0.46193975, -0.13529903), (-0.07322331, -0.46193975, -0.17677669), (-3.5148903e-17, -0.46193975, -0.19134171), (0.07322331, -0.46193975, -0.17677669), (0.13529903, -0.46193975, -0.13529903), (0.17677669, -0.46193975, -0.07322331), (0.19134171, -0.46193975, -4.6865205e-17), (6.123234e-17, -0.5, 0), (5.6571306e-17, -0.5, 2.3432602e-17), (4.3297803e-17, -0.5, 4.3297803e-17), (2.3432602e-17, -0.5, 5.6571306e-17), (3.7493994e-33, -0.5, 6.123234e-17), (-2.3432602e-17, -0.5, 5.6571306e-17), (-4.3297803e-17, -0.5, 4.3297803e-17), (-5.6571306e-17, -0.5, 2.3432602e-17), (-6.123234e-17, -0.5, 7.498799e-33), (-5.6571306e-17, -0.5, -2.3432602e-17), (-4.3297803e-17, -0.5, -4.3297803e-17), (-2.3432602e-17, -0.5, -5.6571306e-17), (-1.1248198e-32, -0.5, -6.123234e-17), (2.3432602e-17, -0.5, -5.6571306e-17), (4.3297803e-17, -0.5, -4.3297803e-17), (5.6571306e-17, -0.5, -2.3432602e-17), (6.123234e-17, -0.5, -1.4997598e-32)]
+        color3f[] primvars:displayColor = [(0.12, 0.42, 0.82)]
+        uniform token subdivisionScheme = "none"
+
+        def Material "Material"
+        {
+            token outputs:surface.connect = </Prototypes/Shape_2/Material/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.12, 0.42, 0.82)
+                float inputs:roughness = 0.65
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "Shape_3" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 1
+        int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+        int[] faceVertexIndices = [0, 1, 17, 17, 1, 18, 1, 2, 18, 18, 2, 19, 2, 3, 19, 19, 3, 20, 3, 4, 20, 20, 4, 21, 4, 5, 21, 21, 5, 22, 5, 6, 22, 22, 6, 23, 6, 7, 23, 23, 7, 24, 7, 8, 24, 24, 8, 25, 8, 9, 25, 25, 9, 26, 9, 10, 26, 26, 10, 27, 10, 11, 27, 27, 11, 28, 11, 12, 28, 28, 12, 29, 12, 13, 29, 29, 13, 30, 13, 14, 30, 30, 14, 31, 14, 15, 31, 31, 15, 32, 15, 16, 32, 32, 16, 33, 17, 18, 34, 34, 18, 35, 18, 19, 35, 35, 19, 36, 19, 20, 36, 36, 20, 37, 20, 21, 37, 37, 21, 38, 21, 22, 38, 38, 22, 39, 22, 23, 39, 39, 23, 40, 23, 24, 40, 40, 24, 41, 24, 25, 41, 41, 25, 42, 25, 26, 42, 42, 26, 43, 26, 27, 43, 43, 27, 44, 27, 28, 44, 44, 28, 45, 28, 29, 45, 45, 29, 46, 29, 30, 46, 46, 30, 47, 30, 31, 47, 47, 31, 48, 31, 32, 48, 48, 32, 49, 32, 33, 49, 49, 33, 50, 34, 35, 51, 51, 35, 52, 35, 36, 52, 52, 36, 53, 36, 37, 53, 53, 37, 54, 37, 38, 54, 54, 38, 55, 38, 39, 55, 55, 39, 56, 39, 40, 56, 56, 40, 57, 40, 41, 57, 57, 41, 58, 41, 42, 58, 58, 42, 59, 42, 43, 59, 59, 43, 60, 43, 44, 60, 60, 44, 61, 44, 45, 61, 61, 45, 62, 45, 46, 62, 62, 46, 63, 46, 47, 63, 63, 47, 64, 47, 48, 64, 64, 48, 65, 48, 49, 65, 65, 49, 66, 49, 50, 66, 66, 50, 67, 51, 52, 68, 68, 52, 69, 52, 53, 69, 69, 53, 70, 53, 54, 70, 70, 54, 71, 54, 55, 71, 71, 55, 72, 55, 56, 72, 72, 56, 73, 56, 57, 73, 73, 57, 74, 57, 58, 74, 74, 58, 75, 58, 59, 75, 75, 59, 76, 59, 60, 76, 76, 60, 77, 60, 61, 77, 77, 61, 78, 61, 62, 78, 78, 62, 79, 62, 63, 79, 79, 63, 80, 63, 64, 80, 80, 64, 81, 64, 65, 81, 81, 65, 82, 65, 66, 82, 82, 66, 83, 66, 67, 83, 83, 67, 84, 68, 69, 85, 85, 69, 86, 69, 70, 86, 86, 70, 87, 70, 71, 87, 87, 71, 88, 71, 72, 88, 88, 72, 89, 72, 73, 89, 89, 73, 90, 73, 74, 90, 90, 74, 91, 74, 75, 91, 91, 75, 92, 75, 76, 92, 92, 76, 93, 76, 77, 93, 93, 77, 94, 77, 78, 94, 94, 78, 95, 78, 79, 95, 95, 79, 96, 79, 80, 96, 96, 80, 97, 80, 81, 97, 97, 81, 98, 81, 82, 98, 98, 82, 99, 82, 83, 99, 99, 83, 100, 83, 84, 100, 100, 84, 101, 85, 86, 102, 102, 86, 103, 86, 87, 103, 103, 87, 104, 87, 88, 104, 104, 88, 105, 88, 89, 105, 105, 89, 106, 89, 90, 106, 106, 90, 107, 90, 91, 107, 107, 91, 108, 91, 92, 108, 108, 92, 109, 92, 93, 109, 109, 93, 110, 93, 94, 110, 110, 94, 111, 94, 95, 111, 111, 95, 112, 95, 96, 112, 112, 96, 113, 96, 97, 113, 113, 97, 114, 97, 98, 114, 114, 98, 115, 98, 99, 115, 115, 99, 116, 99, 100, 116, 116, 100, 117, 100, 101, 117, 117, 101, 118, 102, 103, 119, 119, 103, 120, 103, 104, 120, 120, 104, 121, 104, 105, 121, 121, 105, 122, 105, 106, 122, 122, 106, 123, 106, 107, 123, 123, 107, 124, 107, 108, 124, 124, 108, 125, 108, 109, 125, 125, 109, 126, 109, 110, 126, 126, 110, 127, 110, 111, 127, 127, 111, 128, 111, 112, 128, 128, 112, 129, 112, 113, 129, 129, 113, 130, 113, 114, 130, 130, 114, 131, 114, 115, 131, 131, 115, 132, 115, 116, 132, 132, 116, 133, 116, 117, 133, 133, 117, 134, 117, 118, 134, 134, 118, 135, 119, 120, 136, 136, 120, 137, 120, 121, 137, 137, 121, 138, 121, 122, 138, 138, 122, 139, 122, 123, 139, 139, 123, 140, 123, 124, 140, 140, 124, 141, 124, 125, 141, 141, 125, 142, 125, 126, 142, 142, 126, 143, 126, 127, 143, 143, 127, 144, 127, 128, 144, 144, 128, 145, 128, 129, 145, 145, 129, 146, 129, 130, 146, 146, 130, 147, 130, 131, 147, 147, 131, 148, 131, 132, 148, 148, 132, 149, 132, 133, 149, 149, 133, 150, 133, 134, 150, 150, 134, 151, 134, 135, 151, 151, 135, 152]
+        rel material:binding = </Prototypes/Shape_3/Material>
+        normal3f[] normals = [(0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-0, 1, 0), (-0, 1, 0), (-0, 1, 0), (-0, 1, 0), (-0, 1, -0), (-0, 1, -0), (-0, 1, -0), (-0, 1, -0), (0, 1, -0), (0, 1, -0), (0, 1, -0), (0, 1, -0), (0.38268343, 0.9238795, 0), (0.35355338, 0.9238795, 0.14644662), (0.27059805, 0.9238795, 0.27059805), (0.14644662, 0.9238795, 0.35355338), (2.3432602e-17, 0.9238795, 0.38268343), (-0.14644662, 0.9238795, 0.35355338), (-0.27059805, 0.9238795, 0.27059805), (-0.35355338, 0.9238795, 0.14644662), (-0.38268343, 0.9238795, 4.6865205e-17), (-0.35355338, 0.9238795, -0.14644662), (-0.27059805, 0.9238795, -0.27059805), (-0.14644662, 0.9238795, -0.35355338), (-7.0297805e-17, 0.9238795, -0.38268343), (0.14644662, 0.9238795, -0.35355338), (0.27059805, 0.9238795, -0.27059805), (0.35355338, 0.9238795, -0.14644662), (0.38268343, 0.9238795, -9.373041e-17), (0.70710677, 0.70710677, 0), (0.6532815, 0.70710677, 0.27059805), (0.5, 0.70710677, 0.5), (0.27059805, 0.70710677, 0.6532815), (4.3297803e-17, 0.70710677, 0.70710677), (-0.27059805, 0.70710677, 0.6532815), (-0.5, 0.70710677, 0.5), (-0.6532815, 0.70710677, 0.27059805), (-0.70710677, 0.70710677, 8.6595606e-17), (-0.6532815, 0.70710677, -0.27059805), (-0.5, 0.70710677, -0.5), (-0.27059805, 0.70710677, -0.6532815), (-1.298934e-16, 0.70710677, -0.70710677), (0.27059805, 0.70710677, -0.6532815), (0.5, 0.70710677, -0.5), (0.6532815, 0.70710677, -0.27059805), (0.70710677, 0.70710677, -1.7319121e-16), (0.9238795, 0.38268343, 0), (0.8535534, 0.38268343, 0.35355338), (0.6532815, 0.38268343, 0.6532815), (0.35355338, 0.38268343, 0.8535534), (5.6571306e-17, 0.38268343, 0.9238795), (-0.35355338, 0.38268343, 0.8535534), (-0.6532815, 0.38268343, 0.6532815), (-0.8535534, 0.38268343, 0.35355338), (-0.9238795, 0.38268343, 1.1314261e-16), (-0.8535534, 0.38268343, -0.35355338), (-0.6532815, 0.38268343, -0.6532815), (-0.35355338, 0.38268343, -0.8535534), (-1.6971392e-16, 0.38268343, -0.9238795), (0.35355338, 0.38268343, -0.8535534), (0.6532815, 0.38268343, -0.6532815), (0.8535534, 0.38268343, -0.35355338), (0.9238795, 0.38268343, -2.2628522e-16), (1, 6.123234e-17, 0), (0.9238795, 6.123234e-17, 0.38268343), (0.70710677, 6.123234e-17, 0.70710677), (0.38268343, 6.123234e-17, 0.9238795), (6.123234e-17, 6.123234e-17, 1), (-0.38268343, 6.123234e-17, 0.9238795), (-0.70710677, 6.123234e-17, 0.70710677), (-0.9238795, 6.123234e-17, 0.38268343), (-1, 6.123234e-17, 1.2246469e-16), (-0.9238795, 6.123234e-17, -0.38268343), (-0.70710677, 6.123234e-17, -0.70710677), (-0.38268343, 6.123234e-17, -0.9238795), (-1.8369701e-16, 6.123234e-17, -1), (0.38268343, 6.123234e-17, -0.9238795), (0.70710677, 6.123234e-17, -0.70710677), (0.9238795, 6.123234e-17, -0.38268343), (1, 6.123234e-17, -2.4492937e-16), (0.9238795, -0.38268343, 0), (0.8535534, -0.38268343, 0.35355338), (0.6532815, -0.38268343, 0.6532815), (0.35355338, -0.38268343, 0.8535534), (5.6571306e-17, -0.38268343, 0.9238795), (-0.35355338, -0.38268343, 0.8535534), (-0.6532815, -0.38268343, 0.6532815), (-0.8535534, -0.38268343, 0.35355338), (-0.9238795, -0.38268343, 1.1314261e-16), (-0.8535534, -0.38268343, -0.35355338), (-0.6532815, -0.38268343, -0.6532815), (-0.35355338, -0.38268343, -0.8535534), (-1.6971392e-16, -0.38268343, -0.9238795), (0.35355338, -0.38268343, -0.8535534), (0.6532815, -0.38268343, -0.6532815), (0.8535534, -0.38268343, -0.35355338), (0.9238795, -0.38268343, -2.2628522e-16), (0.70710677, -0.70710677, 0), (0.6532815, -0.70710677, 0.27059805), (0.5, -0.70710677, 0.5), (0.27059805, -0.70710677, 0.6532815), (4.3297803e-17, -0.70710677, 0.70710677), (-0.27059805, -0.70710677, 0.6532815), (-0.5, -0.70710677, 0.5), (-0.6532815, -0.70710677, 0.27059805), (-0.70710677, -0.70710677, 8.6595606e-17), (-0.6532815, -0.70710677, -0.27059805), (-0.5, -0.70710677, -0.5), (-0.27059805, -0.70710677, -0.6532815), (-1.298934e-16, -0.70710677, -0.70710677), (0.27059805, -0.70710677, -0.6532815), (0.5, -0.70710677, -0.5), (0.6532815, -0.70710677, -0.27059805), (0.70710677, -0.70710677, -1.7319121e-16), (0.38268343, -0.9238795, 0), (0.35355338, -0.9238795, 0.14644662), (0.27059805, -0.9238795, 0.27059805), (0.14644662, -0.9238795, 0.35355338), (2.3432602e-17, -0.9238795, 0.38268343), (-0.14644662, -0.9238795, 0.35355338), (-0.27059805, -0.9238795, 0.27059805), (-0.35355338, -0.9238795, 0.14644662), (-0.38268343, -0.9238795, 4.6865205e-17), (-0.35355338, -0.9238795, -0.14644662), (-0.27059805, -0.9238795, -0.27059805), (-0.14644662, -0.9238795, -0.35355338), (-7.0297805e-17, -0.9238795, -0.38268343), (0.14644662, -0.9238795, -0.35355338), (0.27059805, -0.9238795, -0.27059805), (0.35355338, -0.9238795, -0.14644662), (0.38268343, -0.9238795, -9.373041e-17), (1.2246469e-16, -1, 0), (1.1314261e-16, -1, 4.6865205e-17), (8.6595606e-17, -1, 8.6595606e-17), (4.6865205e-17, -1, 1.1314261e-16), (7.498799e-33, -1, 1.2246469e-16), (-4.6865205e-17, -1, 1.1314261e-16), (-8.6595606e-17, -1, 8.6595606e-17), (-1.1314261e-16, -1, 4.6865205e-17), (-1.2246469e-16, -1, 1.4997598e-32), (-1.1314261e-16, -1, -4.6865205e-17), (-8.6595606e-17, -1, -8.6595606e-17), (-4.6865205e-17, -1, -1.1314261e-16), (-2.2496396e-32, -1, -1.2246469e-16), (4.6865205e-17, -1, -1.1314261e-16), (8.6595606e-17, -1, -8.6595606e-17), (1.1314261e-16, -1, -4.6865205e-17), (1.2246469e-16, -1, -2.9995195e-32)] (
+            interpolation = "vertex"
+        )
+        point3f[] points = [(0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-0, 1, 0), (-0, 1, 0), (-0, 1, 0), (-0, 1, 0), (-0, 1, -0), (-0, 1, -0), (-0, 1, -0), (-0, 1, -0), (0, 1, -0), (0, 1, -0), (0, 1, -0), (0, 1, -0), (0.38268343, 0.9238795, 0), (0.35355338, 0.9238795, 0.14644662), (0.27059805, 0.9238795, 0.27059805), (0.14644662, 0.9238795, 0.35355338), (2.3432602e-17, 0.9238795, 0.38268343), (-0.14644662, 0.9238795, 0.35355338), (-0.27059805, 0.9238795, 0.27059805), (-0.35355338, 0.9238795, 0.14644662), (-0.38268343, 0.9238795, 4.6865205e-17), (-0.35355338, 0.9238795, -0.14644662), (-0.27059805, 0.9238795, -0.27059805), (-0.14644662, 0.9238795, -0.35355338), (-7.0297805e-17, 0.9238795, -0.38268343), (0.14644662, 0.9238795, -0.35355338), (0.27059805, 0.9238795, -0.27059805), (0.35355338, 0.9238795, -0.14644662), (0.38268343, 0.9238795, -9.373041e-17), (0.70710677, 0.70710677, 0), (0.6532815, 0.70710677, 0.27059805), (0.5, 0.70710677, 0.5), (0.27059805, 0.70710677, 0.6532815), (4.3297803e-17, 0.70710677, 0.70710677), (-0.27059805, 0.70710677, 0.6532815), (-0.5, 0.70710677, 0.5), (-0.6532815, 0.70710677, 0.27059805), (-0.70710677, 0.70710677, 8.6595606e-17), (-0.6532815, 0.70710677, -0.27059805), (-0.5, 0.70710677, -0.5), (-0.27059805, 0.70710677, -0.6532815), (-1.298934e-16, 0.70710677, -0.70710677), (0.27059805, 0.70710677, -0.6532815), (0.5, 0.70710677, -0.5), (0.6532815, 0.70710677, -0.27059805), (0.70710677, 0.70710677, -1.7319121e-16), (0.9238795, 0.38268343, 0), (0.8535534, 0.38268343, 0.35355338), (0.6532815, 0.38268343, 0.6532815), (0.35355338, 0.38268343, 0.8535534), (5.6571306e-17, 0.38268343, 0.9238795), (-0.35355338, 0.38268343, 0.8535534), (-0.6532815, 0.38268343, 0.6532815), (-0.8535534, 0.38268343, 0.35355338), (-0.9238795, 0.38268343, 1.1314261e-16), (-0.8535534, 0.38268343, -0.35355338), (-0.6532815, 0.38268343, -0.6532815), (-0.35355338, 0.38268343, -0.8535534), (-1.6971392e-16, 0.38268343, -0.9238795), (0.35355338, 0.38268343, -0.8535534), (0.6532815, 0.38268343, -0.6532815), (0.8535534, 0.38268343, -0.35355338), (0.9238795, 0.38268343, -2.2628522e-16), (1, 6.123234e-17, 0), (0.9238795, 6.123234e-17, 0.38268343), (0.70710677, 6.123234e-17, 0.70710677), (0.38268343, 6.123234e-17, 0.9238795), (6.123234e-17, 6.123234e-17, 1), (-0.38268343, 6.123234e-17, 0.9238795), (-0.70710677, 6.123234e-17, 0.70710677), (-0.9238795, 6.123234e-17, 0.38268343), (-1, 6.123234e-17, 1.2246469e-16), (-0.9238795, 6.123234e-17, -0.38268343), (-0.70710677, 6.123234e-17, -0.70710677), (-0.38268343, 6.123234e-17, -0.9238795), (-1.8369701e-16, 6.123234e-17, -1), (0.38268343, 6.123234e-17, -0.9238795), (0.70710677, 6.123234e-17, -0.70710677), (0.9238795, 6.123234e-17, -0.38268343), (1, 6.123234e-17, -2.4492937e-16), (0.9238795, -0.38268343, 0), (0.8535534, -0.38268343, 0.35355338), (0.6532815, -0.38268343, 0.6532815), (0.35355338, -0.38268343, 0.8535534), (5.6571306e-17, -0.38268343, 0.9238795), (-0.35355338, -0.38268343, 0.8535534), (-0.6532815, -0.38268343, 0.6532815), (-0.8535534, -0.38268343, 0.35355338), (-0.9238795, -0.38268343, 1.1314261e-16), (-0.8535534, -0.38268343, -0.35355338), (-0.6532815, -0.38268343, -0.6532815), (-0.35355338, -0.38268343, -0.8535534), (-1.6971392e-16, -0.38268343, -0.9238795), (0.35355338, -0.38268343, -0.8535534), (0.6532815, -0.38268343, -0.6532815), (0.8535534, -0.38268343, -0.35355338), (0.9238795, -0.38268343, -2.2628522e-16), (0.70710677, -0.70710677, 0), (0.6532815, -0.70710677, 0.27059805), (0.5, -0.70710677, 0.5), (0.27059805, -0.70710677, 0.6532815), (4.3297803e-17, -0.70710677, 0.70710677), (-0.27059805, -0.70710677, 0.6532815), (-0.5, -0.70710677, 0.5), (-0.6532815, -0.70710677, 0.27059805), (-0.70710677, -0.70710677, 8.6595606e-17), (-0.6532815, -0.70710677, -0.27059805), (-0.5, -0.70710677, -0.5), (-0.27059805, -0.70710677, -0.6532815), (-1.298934e-16, -0.70710677, -0.70710677), (0.27059805, -0.70710677, -0.6532815), (0.5, -0.70710677, -0.5), (0.6532815, -0.70710677, -0.27059805), (0.70710677, -0.70710677, -1.7319121e-16), (0.38268343, -0.9238795, 0), (0.35355338, -0.9238795, 0.14644662), (0.27059805, -0.9238795, 0.27059805), (0.14644662, -0.9238795, 0.35355338), (2.3432602e-17, -0.9238795, 0.38268343), (-0.14644662, -0.9238795, 0.35355338), (-0.27059805, -0.9238795, 0.27059805), (-0.35355338, -0.9238795, 0.14644662), (-0.38268343, -0.9238795, 4.6865205e-17), (-0.35355338, -0.9238795, -0.14644662), (-0.27059805, -0.9238795, -0.27059805), (-0.14644662, -0.9238795, -0.35355338), (-7.0297805e-17, -0.9238795, -0.38268343), (0.14644662, -0.9238795, -0.35355338), (0.27059805, -0.9238795, -0.27059805), (0.35355338, -0.9238795, -0.14644662), (0.38268343, -0.9238795, -9.373041e-17), (1.2246469e-16, -1, 0), (1.1314261e-16, -1, 4.6865205e-17), (8.6595606e-17, -1, 8.6595606e-17), (4.6865205e-17, -1, 1.1314261e-16), (7.498799e-33, -1, 1.2246469e-16), (-4.6865205e-17, -1, 1.1314261e-16), (-8.6595606e-17, -1, 8.6595606e-17), (-1.1314261e-16, -1, 4.6865205e-17), (-1.2246469e-16, -1, 1.4997598e-32), (-1.1314261e-16, -1, -4.6865205e-17), (-8.6595606e-17, -1, -8.6595606e-17), (-4.6865205e-17, -1, -1.1314261e-16), (-2.2496396e-32, -1, -1.2246469e-16), (4.6865205e-17, -1, -1.1314261e-16), (8.6595606e-17, -1, -8.6595606e-17), (1.1314261e-16, -1, -4.6865205e-17), (1.2246469e-16, -1, -2.9995195e-32)]
+        color3f[] primvars:displayColor = [(0.12, 0.42, 0.82)]
+        uniform token subdivisionScheme = "none"
+
+        def Material "Material"
+        {
+            token outputs:surface.connect = </Prototypes/Shape_3/Material/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.12, 0.42, 0.82)
+                float inputs:roughness = 0.65
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "Shape_4" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 1
+        int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+        int[] faceVertexIndices = [0, 1, 17, 17, 1, 18, 1, 2, 18, 18, 2, 19, 2, 3, 19, 19, 3, 20, 3, 4, 20, 20, 4, 21, 4, 5, 21, 21, 5, 22, 5, 6, 22, 22, 6, 23, 6, 7, 23, 23, 7, 24, 7, 8, 24, 24, 8, 25, 8, 9, 25, 25, 9, 26, 9, 10, 26, 26, 10, 27, 10, 11, 27, 27, 11, 28, 11, 12, 28, 28, 12, 29, 12, 13, 29, 29, 13, 30, 13, 14, 30, 30, 14, 31, 14, 15, 31, 31, 15, 32, 15, 16, 32, 32, 16, 33, 17, 18, 34, 34, 18, 35, 18, 19, 35, 35, 19, 36, 19, 20, 36, 36, 20, 37, 20, 21, 37, 37, 21, 38, 21, 22, 38, 38, 22, 39, 22, 23, 39, 39, 23, 40, 23, 24, 40, 40, 24, 41, 24, 25, 41, 41, 25, 42, 25, 26, 42, 42, 26, 43, 26, 27, 43, 43, 27, 44, 27, 28, 44, 44, 28, 45, 28, 29, 45, 45, 29, 46, 29, 30, 46, 46, 30, 47, 30, 31, 47, 47, 31, 48, 31, 32, 48, 48, 32, 49, 32, 33, 49, 49, 33, 50, 34, 35, 51, 51, 35, 52, 35, 36, 52, 52, 36, 53, 36, 37, 53, 53, 37, 54, 37, 38, 54, 54, 38, 55, 38, 39, 55, 55, 39, 56, 39, 40, 56, 56, 40, 57, 40, 41, 57, 57, 41, 58, 41, 42, 58, 58, 42, 59, 42, 43, 59, 59, 43, 60, 43, 44, 60, 60, 44, 61, 44, 45, 61, 61, 45, 62, 45, 46, 62, 62, 46, 63, 46, 47, 63, 63, 47, 64, 47, 48, 64, 64, 48, 65, 48, 49, 65, 65, 49, 66, 49, 50, 66, 66, 50, 67, 51, 52, 68, 68, 52, 69, 52, 53, 69, 69, 53, 70, 53, 54, 70, 70, 54, 71, 54, 55, 71, 71, 55, 72, 55, 56, 72, 72, 56, 73, 56, 57, 73, 73, 57, 74, 57, 58, 74, 74, 58, 75, 58, 59, 75, 75, 59, 76, 59, 60, 76, 76, 60, 77, 60, 61, 77, 77, 61, 78, 61, 62, 78, 78, 62, 79, 62, 63, 79, 79, 63, 80, 63, 64, 80, 80, 64, 81, 64, 65, 81, 81, 65, 82, 65, 66, 82, 82, 66, 83, 66, 67, 83, 83, 67, 84, 68, 69, 85, 85, 69, 86, 69, 70, 86, 86, 70, 87, 70, 71, 87, 87, 71, 88, 71, 72, 88, 88, 72, 89, 72, 73, 89, 89, 73, 90, 73, 74, 90, 90, 74, 91, 74, 75, 91, 91, 75, 92, 75, 76, 92, 92, 76, 93, 76, 77, 93, 93, 77, 94, 77, 78, 94, 94, 78, 95, 78, 79, 95, 95, 79, 96, 79, 80, 96, 96, 80, 97, 80, 81, 97, 97, 81, 98, 81, 82, 98, 98, 82, 99, 82, 83, 99, 99, 83, 100, 83, 84, 100, 100, 84, 101, 85, 86, 102, 102, 86, 103, 86, 87, 103, 103, 87, 104, 87, 88, 104, 104, 88, 105, 88, 89, 105, 105, 89, 106, 89, 90, 106, 106, 90, 107, 90, 91, 107, 107, 91, 108, 91, 92, 108, 108, 92, 109, 92, 93, 109, 109, 93, 110, 93, 94, 110, 110, 94, 111, 94, 95, 111, 111, 95, 112, 95, 96, 112, 112, 96, 113, 96, 97, 113, 113, 97, 114, 97, 98, 114, 114, 98, 115, 98, 99, 115, 115, 99, 116, 99, 100, 116, 116, 100, 117, 100, 101, 117, 117, 101, 118, 102, 103, 119, 119, 103, 120, 103, 104, 120, 120, 104, 121, 104, 105, 121, 121, 105, 122, 105, 106, 122, 122, 106, 123, 106, 107, 123, 123, 107, 124, 107, 108, 124, 124, 108, 125, 108, 109, 125, 125, 109, 126, 109, 110, 126, 126, 110, 127, 110, 111, 127, 127, 111, 128, 111, 112, 128, 128, 112, 129, 112, 113, 129, 129, 113, 130, 113, 114, 130, 130, 114, 131, 114, 115, 131, 131, 115, 132, 115, 116, 132, 132, 116, 133, 116, 117, 133, 133, 117, 134, 117, 118, 134, 134, 118, 135, 119, 120, 136, 136, 120, 137, 120, 121, 137, 137, 121, 138, 121, 122, 138, 138, 122, 139, 122, 123, 139, 139, 123, 140, 123, 124, 140, 140, 124, 141, 124, 125, 141, 141, 125, 142, 125, 126, 142, 142, 126, 143, 126, 127, 143, 143, 127, 144, 127, 128, 144, 144, 128, 145, 128, 129, 145, 145, 129, 146, 129, 130, 146, 146, 130, 147, 130, 131, 147, 147, 131, 148, 131, 132, 148, 148, 132, 149, 132, 133, 149, 149, 133, 150, 133, 134, 150, 150, 134, 151, 134, 135, 151, 151, 135, 152]
+        rel material:binding = </Prototypes/Shape_4/Material>
+        normal3f[] normals = [(0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (-0, 1, 0), (-0, 1, 0), (-0, 1, 0), (-0, 1, 0), (-0, 1, -0), (-0, 1, -0), (-0, 1, -0), (-0, 1, -0), (0, 1, -0), (0, 1, -0), (0, 1, -0), (0, 1, -0), (0.38268343, 0.9238795, 0), (0.35355338, 0.9238795, 0.14644662), (0.27059805, 0.9238795, 0.27059805), (0.14644662, 0.9238795, 0.35355338), (2.3432602e-17, 0.9238795, 0.38268343), (-0.14644662, 0.9238795, 0.35355338), (-0.27059805, 0.9238795, 0.27059805), (-0.35355338, 0.9238795, 0.14644662), (-0.38268343, 0.9238795, 4.6865205e-17), (-0.35355338, 0.9238795, -0.14644662), (-0.27059805, 0.9238795, -0.27059805), (-0.14644662, 0.9238795, -0.35355338), (-7.0297805e-17, 0.9238795, -0.38268343), (0.14644662, 0.9238795, -0.35355338), (0.27059805, 0.9238795, -0.27059805), (0.35355338, 0.9238795, -0.14644662), (0.38268343, 0.9238795, -9.373041e-17), (0.70710677, 0.70710677, 0), (0.6532815, 0.70710677, 0.27059805), (0.5, 0.70710677, 0.5), (0.27059805, 0.70710677, 0.6532815), (4.3297803e-17, 0.70710677, 0.70710677), (-0.27059805, 0.70710677, 0.6532815), (-0.5, 0.70710677, 0.5), (-0.6532815, 0.70710677, 0.27059805), (-0.70710677, 0.70710677, 8.6595606e-17), (-0.6532815, 0.70710677, -0.27059805), (-0.5, 0.70710677, -0.5), (-0.27059805, 0.70710677, -0.6532815), (-1.298934e-16, 0.70710677, -0.70710677), (0.27059805, 0.70710677, -0.6532815), (0.5, 0.70710677, -0.5), (0.6532815, 0.70710677, -0.27059805), (0.70710677, 0.70710677, -1.7319121e-16), (0.9238795, 0.38268343, 0), (0.8535534, 0.38268343, 0.35355338), (0.6532815, 0.38268343, 0.6532815), (0.35355338, 0.38268343, 0.8535534), (5.6571306e-17, 0.38268343, 0.9238795), (-0.35355338, 0.38268343, 0.8535534), (-0.6532815, 0.38268343, 0.6532815), (-0.8535534, 0.38268343, 0.35355338), (-0.9238795, 0.38268343, 1.1314261e-16), (-0.8535534, 0.38268343, -0.35355338), (-0.6532815, 0.38268343, -0.6532815), (-0.35355338, 0.38268343, -0.8535534), (-1.6971392e-16, 0.38268343, -0.9238795), (0.35355338, 0.38268343, -0.8535534), (0.6532815, 0.38268343, -0.6532815), (0.8535534, 0.38268343, -0.35355338), (0.9238795, 0.38268343, -2.2628522e-16), (1, 6.123234e-17, 0), (0.9238795, 6.123234e-17, 0.38268343), (0.70710677, 6.123234e-17, 0.70710677), (0.38268343, 6.123234e-17, 0.9238795), (6.123234e-17, 6.123234e-17, 1), (-0.38268343, 6.123234e-17, 0.9238795), (-0.70710677, 6.123234e-17, 0.70710677), (-0.9238795, 6.123234e-17, 0.38268343), (-1, 6.123234e-17, 1.2246469e-16), (-0.9238795, 6.123234e-17, -0.38268343), (-0.70710677, 6.123234e-17, -0.70710677), (-0.38268343, 6.123234e-17, -0.9238795), (-1.8369701e-16, 6.123234e-17, -1), (0.38268343, 6.123234e-17, -0.9238795), (0.70710677, 6.123234e-17, -0.70710677), (0.9238795, 6.123234e-17, -0.38268343), (1, 6.123234e-17, -2.4492937e-16), (0.9238795, -0.38268343, 0), (0.8535534, -0.38268343, 0.35355338), (0.6532815, -0.38268343, 0.6532815), (0.35355338, -0.38268343, 0.8535534), (5.6571306e-17, -0.38268343, 0.9238795), (-0.35355338, -0.38268343, 0.8535534), (-0.6532815, -0.38268343, 0.6532815), (-0.8535534, -0.38268343, 0.35355338), (-0.9238795, -0.38268343, 1.1314261e-16), (-0.8535534, -0.38268343, -0.35355338), (-0.6532815, -0.38268343, -0.6532815), (-0.35355338, -0.38268343, -0.8535534), (-1.6971392e-16, -0.38268343, -0.9238795), (0.35355338, -0.38268343, -0.8535534), (0.6532815, -0.38268343, -0.6532815), (0.8535534, -0.38268343, -0.35355338), (0.9238795, -0.38268343, -2.2628522e-16), (0.70710677, -0.70710677, 0), (0.6532815, -0.70710677, 0.27059805), (0.5, -0.70710677, 0.5), (0.27059805, -0.70710677, 0.6532815), (4.3297803e-17, -0.70710677, 0.70710677), (-0.27059805, -0.70710677, 0.6532815), (-0.5, -0.70710677, 0.5), (-0.6532815, -0.70710677, 0.27059805), (-0.70710677, -0.70710677, 8.6595606e-17), (-0.6532815, -0.70710677, -0.27059805), (-0.5, -0.70710677, -0.5), (-0.27059805, -0.70710677, -0.6532815), (-1.298934e-16, -0.70710677, -0.70710677), (0.27059805, -0.70710677, -0.6532815), (0.5, -0.70710677, -0.5), (0.6532815, -0.70710677, -0.27059805), (0.70710677, -0.70710677, -1.7319121e-16), (0.38268343, -0.9238795, 0), (0.35355338, -0.9238795, 0.14644662), (0.27059805, -0.9238795, 0.27059805), (0.14644662, -0.9238795, 0.35355338), (2.3432602e-17, -0.9238795, 0.38268343), (-0.14644662, -0.9238795, 0.35355338), (-0.27059805, -0.9238795, 0.27059805), (-0.35355338, -0.9238795, 0.14644662), (-0.38268343, -0.9238795, 4.6865205e-17), (-0.35355338, -0.9238795, -0.14644662), (-0.27059805, -0.9238795, -0.27059805), (-0.14644662, -0.9238795, -0.35355338), (-7.0297805e-17, -0.9238795, -0.38268343), (0.14644662, -0.9238795, -0.35355338), (0.27059805, -0.9238795, -0.27059805), (0.35355338, -0.9238795, -0.14644662), (0.38268343, -0.9238795, -9.373041e-17), (1.2246469e-16, -1, 0), (1.1314261e-16, -1, 4.6865205e-17), (8.6595606e-17, -1, 8.6595606e-17), (4.6865205e-17, -1, 1.1314261e-16), (7.498799e-33, -1, 1.2246469e-16), (-4.6865205e-17, -1, 1.1314261e-16), (-8.6595606e-17, -1, 8.6595606e-17), (-1.1314261e-16, -1, 4.6865205e-17), (-1.2246469e-16, -1, 1.4997598e-32), (-1.1314261e-16, -1, -4.6865205e-17), (-8.6595606e-17, -1, -8.6595606e-17), (-4.6865205e-17, -1, -1.1314261e-16), (-2.2496396e-32, -1, -1.2246469e-16), (4.6865205e-17, -1, -1.1314261e-16), (8.6595606e-17, -1, -8.6595606e-17), (1.1314261e-16, -1, -4.6865205e-17), (1.2246469e-16, -1, -2.9995195e-32)] (
+            interpolation = "vertex"
+        )
+        point3f[] points = [(0, 2, 0), (0, 2, 0), (0, 2, 0), (0, 2, 0), (0, 2, 0), (-0, 2, 0), (-0, 2, 0), (-0, 2, 0), (-0, 2, 0), (-0, 2, -0), (-0, 2, -0), (-0, 2, -0), (-0, 2, -0), (0, 2, -0), (0, 2, -0), (0, 2, -0), (0, 2, -0), (0.76536685, 1.847759, 0), (0.70710677, 1.847759, 0.29289323), (0.5411961, 1.847759, 0.5411961), (0.29289323, 1.847759, 0.70710677), (4.6865205e-17, 1.847759, 0.76536685), (-0.29289323, 1.847759, 0.70710677), (-0.5411961, 1.847759, 0.5411961), (-0.70710677, 1.847759, 0.29289323), (-0.76536685, 1.847759, 9.373041e-17), (-0.70710677, 1.847759, -0.29289323), (-0.5411961, 1.847759, -0.5411961), (-0.29289323, 1.847759, -0.70710677), (-1.4059561e-16, 1.847759, -0.76536685), (0.29289323, 1.847759, -0.70710677), (0.5411961, 1.847759, -0.5411961), (0.70710677, 1.847759, -0.29289323), (0.76536685, 1.847759, -1.8746082e-16), (1.4142135, 1.4142135, 0), (1.306563, 1.4142135, 0.5411961), (1, 1.4142135, 1), (0.5411961, 1.4142135, 1.306563), (8.6595606e-17, 1.4142135, 1.4142135), (-0.5411961, 1.4142135, 1.306563), (-1, 1.4142135, 1), (-1.306563, 1.4142135, 0.5411961), (-1.4142135, 1.4142135, 1.7319121e-16), (-1.306563, 1.4142135, -0.5411961), (-1, 1.4142135, -1), (-0.5411961, 1.4142135, -1.306563), (-2.597868e-16, 1.4142135, -1.4142135), (0.5411961, 1.4142135, -1.306563), (1, 1.4142135, -1), (1.306563, 1.4142135, -0.5411961), (1.4142135, 1.4142135, -3.4638242e-16), (1.847759, 0.76536685, 0), (1.7071068, 0.76536685, 0.70710677), (1.306563, 0.76536685, 1.306563), (0.70710677, 0.76536685, 1.7071068), (1.1314261e-16, 0.76536685, 1.847759), (-0.70710677, 0.76536685, 1.7071068), (-1.306563, 0.76536685, 1.306563), (-1.7071068, 0.76536685, 0.70710677), (-1.847759, 0.76536685, 2.2628522e-16), (-1.7071068, 0.76536685, -0.70710677), (-1.306563, 0.76536685, -1.306563), (-0.70710677, 0.76536685, -1.7071068), (-3.3942783e-16, 0.76536685, -1.847759), (0.70710677, 0.76536685, -1.7071068), (1.306563, 0.76536685, -1.306563), (1.7071068, 0.76536685, -0.70710677), (1.847759, 0.76536685, -4.5257044e-16), (2, 1.2246469e-16, 0), (1.847759, 1.2246469e-16, 0.76536685), (1.4142135, 1.2246469e-16, 1.4142135), (0.76536685, 1.2246469e-16, 1.847759), (1.2246469e-16, 1.2246469e-16, 2), (-0.76536685, 1.2246469e-16, 1.847759), (-1.4142135, 1.2246469e-16, 1.4142135), (-1.847759, 1.2246469e-16, 0.76536685), (-2, 1.2246469e-16, 2.4492937e-16), (-1.847759, 1.2246469e-16, -0.76536685), (-1.4142135, 1.2246469e-16, -1.4142135), (-0.76536685, 1.2246469e-16, -1.847759), (-3.6739403e-16, 1.2246469e-16, -2), (0.76536685, 1.2246469e-16, -1.847759), (1.4142135, 1.2246469e-16, -1.4142135), (1.847759, 1.2246469e-16, -0.76536685), (2, 1.2246469e-16, -4.8985874e-16), (1.847759, -0.76536685, 0), (1.7071068, -0.76536685, 0.70710677), (1.306563, -0.76536685, 1.306563), (0.70710677, -0.76536685, 1.7071068), (1.1314261e-16, -0.76536685, 1.847759), (-0.70710677, -0.76536685, 1.7071068), (-1.306563, -0.76536685, 1.306563), (-1.7071068, -0.76536685, 0.70710677), (-1.847759, -0.76536685, 2.2628522e-16), (-1.7071068, -0.76536685, -0.70710677), (-1.306563, -0.76536685, -1.306563), (-0.70710677, -0.76536685, -1.7071068), (-3.3942783e-16, -0.76536685, -1.847759), (0.70710677, -0.76536685, -1.7071068), (1.306563, -0.76536685, -1.306563), (1.7071068, -0.76536685, -0.70710677), (1.847759, -0.76536685, -4.5257044e-16), (1.4142135, -1.4142135, 0), (1.306563, -1.4142135, 0.5411961), (1, -1.4142135, 1), (0.5411961, -1.4142135, 1.306563), (8.6595606e-17, -1.4142135, 1.4142135), (-0.5411961, -1.4142135, 1.306563), (-1, -1.4142135, 1), (-1.306563, -1.4142135, 0.5411961), (-1.4142135, -1.4142135, 1.7319121e-16), (-1.306563, -1.4142135, -0.5411961), (-1, -1.4142135, -1), (-0.5411961, -1.4142135, -1.306563), (-2.597868e-16, -1.4142135, -1.4142135), (0.5411961, -1.4142135, -1.306563), (1, -1.4142135, -1), (1.306563, -1.4142135, -0.5411961), (1.4142135, -1.4142135, -3.4638242e-16), (0.76536685, -1.847759, 0), (0.70710677, -1.847759, 0.29289323), (0.5411961, -1.847759, 0.5411961), (0.29289323, -1.847759, 0.70710677), (4.6865205e-17, -1.847759, 0.76536685), (-0.29289323, -1.847759, 0.70710677), (-0.5411961, -1.847759, 0.5411961), (-0.70710677, -1.847759, 0.29289323), (-0.76536685, -1.847759, 9.373041e-17), (-0.70710677, -1.847759, -0.29289323), (-0.5411961, -1.847759, -0.5411961), (-0.29289323, -1.847759, -0.70710677), (-1.4059561e-16, -1.847759, -0.76536685), (0.29289323, -1.847759, -0.70710677), (0.5411961, -1.847759, -0.5411961), (0.70710677, -1.847759, -0.29289323), (0.76536685, -1.847759, -1.8746082e-16), (2.4492937e-16, -2, 0), (2.2628522e-16, -2, 9.373041e-17), (1.7319121e-16, -2, 1.7319121e-16), (9.373041e-17, -2, 2.2628522e-16), (1.4997598e-32, -2, 2.4492937e-16), (-9.373041e-17, -2, 2.2628522e-16), (-1.7319121e-16, -2, 1.7319121e-16), (-2.2628522e-16, -2, 9.373041e-17), (-2.4492937e-16, -2, 2.9995195e-32), (-2.2628522e-16, -2, -9.373041e-17), (-1.7319121e-16, -2, -1.7319121e-16), (-9.373041e-17, -2, -2.2628522e-16), (-4.4992793e-32, -2, -2.4492937e-16), (9.373041e-17, -2, -2.2628522e-16), (1.7319121e-16, -2, -1.7319121e-16), (2.2628522e-16, -2, -9.373041e-17), (2.4492937e-16, -2, -5.999039e-32)]
+        color3f[] primvars:displayColor = [(0.12, 0.42, 0.82)]
+        uniform token subdivisionScheme = "none"
+
+        def Material "Material"
+        {
+            token outputs:surface.connect = </Prototypes/Shape_4/Material/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.12, 0.42, 0.82)
+                float inputs:roughness = 0.65
+                token outputs:surface
+            }
+        }
+    }
+}
+

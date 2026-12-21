@@ -1,0 +1,1 @@
+Simplify experimental quadrotor reset and checkpoint recovery paths. Optimizer resume requires complete matching settings; native actor playback and warm starts remain supported. Honor explicit obstacle kind and density when generating multiple native USD scenes.

@@ -1,0 +1,1 @@
+Fix experimental quadrotor Q-SHAC training to share online actor/critic feature extractors and sample target actions, matching the cited training recipe. Version the corrected training formulation to prevent resuming incompatible historical runs.

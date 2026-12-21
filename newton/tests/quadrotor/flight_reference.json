@@ -1,0 +1,23 @@
+{
+  "attribution": "Numerical reference adapted from VisFly (MIT), https://github.com/SJTU-ViSYS-team/VisFly; see experiments/quadrotor/CITATION.md.",
+  "fixture_sha256": "342bf052c1d39dafeb974938f1e75d3ad3660adb4d21e9dfd80b61246576d4bf",
+  "reference_revision": "f108c8d0f7e0fde925d186a6819b2dbdf69a50e2",
+  "capture": {
+    "device": "cpu",
+    "dtype": "float32",
+    "torch_version": "2.2.1",
+    "numpy_version": "1.23.5",
+    "seed": 733,
+    "physics_dt": 0.005,
+    "control_dt": 0.03,
+    "comm_delay": 0.06,
+    "steps": 40,
+    "bodies": 3,
+    "integrator": "euler"
+  },
+  "reference_sha256": {
+    "flight_dynamics": "f092df9401587b4fde2ec4cc0c0170e3a2a2872116fd8b507069d0698867c902",
+    "rotation_math": "908449c434d1d51ad404ce9dfa9555b8173e9a61c249725c82efa9e7564e5c15",
+    "vehicle_parameters": "0a2d0f9a718f6f379aabceb0969c118eb082a1affaa3435cdc82fa0c6742387a"
+  }
+}
