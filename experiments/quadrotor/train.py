@@ -160,7 +160,7 @@ def train(args, actor, configuration):
     }
     if args.lr_schedule != "constant":
         settings["learning_rate_schedule"] = schedule
-    if settings["algorithm"] in ("shac", "shac_q", "shac_q_grad", "abpt", "sapo"):
+    if settings["algorithm"] in ("shac", "shac_q", "shac_q_grad", "abpt", "sapo", "nabla_mimic", "nabla_po"):
         from .shac import SHAC  # noqa: PLC0415
 
         settings["shac"] = {
@@ -213,6 +213,28 @@ def train(args, actor, configuration):
                 temperature_learning_rate=args.temperature_learning_rate,
             )
             shac = SAPO(actor, environment.get_observation(), settings["shac"])
+        elif settings["algorithm"] in ("nabla_mimic", "nabla_po"):
+            from .nabla import NablaLearner  # noqa: PLC0415
+
+            settings["shac"].update(
+                cot_clip=args.nabla_cot_clip,
+                target_clip=args.nabla_target_clip,
+                target_steps=args.nabla_target_steps,
+                target_windows=args.nabla_target_windows,
+                target_batch=args.nabla_target_batch,
+                step_rms=args.nabla_step_rms,
+                step_floor=args.nabla_step_floor,
+                target_decay_steps=args.updates,
+                act_noise=args.nabla_act_noise,
+                ema_decay=args.nabla_ema_decay,
+                action_bound=args.nabla_action_bound,
+                critic_activation="silu",
+                critic_layer_norm=True,
+                critic_grad_clip=1.0,
+            )
+            shac = NablaLearner(
+                actor, environment.get_observation(), settings["shac"], variant=settings["algorithm"]
+            )
         else:
             shac = SHAC(actor, environment.get_observation(), settings["shac"])
     first_update = 0
@@ -337,16 +359,23 @@ def train(args, actor, configuration):
                 loss = -returns.sum(dim=0).mean() if sum_rewards else -returns.mean()
             if not torch.isfinite(loss):
                 raise RuntimeError("Nonfinite training loss")
-            optimizer.zero_grad()
-            loss.backward()
-            norm = torch.nn.utils.clip_grad_norm_(actor.parameters(), 0.5, error_if_nonfinite=True)
-            optimizer.step()
-            environment.detach()
-            row = {"update": update, "loss": float(loss.detach()), "gradient_norm": float(norm)}
-            row["learning_rate"] = optimizer.param_groups[0]["lr"]
-            if shac is not None:
+            if settings["algorithm"] in ("nabla_mimic", "nabla_po"):
+                nabla_stats = shac.step_actor_targets(actor, optimizer, loss)
+                environment.detach()
+                row = {"update": update, **nabla_stats}
+                row["learning_rate"] = optimizer.param_groups[0]["lr"]
                 row["critic_learning_rate"] = shac.optimizer.param_groups[0]["lr"]
-            row["mean_head_weight_gradient_norm"] = float(actor._mean_layer.weight.grad.norm())
+            else:
+                optimizer.zero_grad()
+                loss.backward()
+                norm = torch.nn.utils.clip_grad_norm_(actor.parameters(), 0.5, error_if_nonfinite=True)
+                optimizer.step()
+                environment.detach()
+                row = {"update": update, "loss": float(loss.detach()), "gradient_norm": float(norm)}
+                row["learning_rate"] = optimizer.param_groups[0]["lr"]
+                if shac is not None:
+                    row["critic_learning_rate"] = shac.optimizer.param_groups[0]["lr"]
+                row["mean_head_weight_gradient_norm"] = float(actor._mean_layer.weight.grad.norm())
             if shac is not None:
                 row.update(shac.update())
             row["elapsed_seconds"] = time.perf_counter() - started

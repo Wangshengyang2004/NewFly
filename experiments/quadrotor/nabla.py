@@ -1,0 +1,444 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 The Newton Developers
+# SPDX-License-Identifier: Apache-2.0
+
+"""Differentiable first-order policy optimization: ∇Mimic and ∇PO.
+
+Implements the two core mechanisms from:
+  - ∇Mimic (Lu & Chen, arXiv:2610.41654, Section 5.1, Eq. 5)
+  - ∇PO (Lu et al., arXiv:2611.39503, Eq. 3; github.com/sailab-ai/NablaPO)
+
+Both combine:
+  1. Median-relative per-sample gradient clipping (optional per-step BPTT
+     cotangent clipping + action-gradient clipping) to prevent rare contact or
+     dynamics spikes from destabilizing policy updates.
+  2. Multi-step action-target regression (PODS-style automatic trust region):
+     from each rollout window's clipped ascent direction g = dJ/da_t, form
+     a_tgt = clip(clip(a_pi, -b, b) + eta * g, -b, b) with eta scaled to hit a
+     target RMS step delta in action units, store the last K windows in a ring
+     buffer, and perform M minibatch MSE regression steps onto those targets.
+  3. On-policy TD(lambda) state-value critic on pre-transition observations,
+     with an EMA-averaged actor for evaluation/export.
+"""
+
+from copy import deepcopy
+import math
+
+from .shac import create_value_network, lambda_returns
+
+
+def _cosine_fraction(step, decay_steps, floor):
+    """Return cosine decay multiplier from 1.0 down to ``floor``."""
+    if floor >= 1.0 or decay_steps <= 0:
+        return 1.0
+    progress = min(max(step / decay_steps, 0.0), 1.0)
+    return floor + (1.0 - floor) * 0.5 * (1.0 + math.cos(math.pi * progress))
+
+
+def clip_rows_to_median(x, kappa):
+    """Identity on ``x`` of shape [batch, dim]; clip backward cotangents per row.
+
+    Each live row (norm > 0) has its cotangent norm clipped to ``kappa`` times
+    the median norm over live rows in the batch. Non-finite rows are zeroed.
+    """
+    import torch
+
+    if kappa <= 0:
+        return x
+
+    class _ClipRowsToMedian(torch.autograd.Function):
+        @staticmethod
+        def forward(ctx, inp):
+            ctx.kappa = kappa
+            return inp
+
+        @staticmethod
+        def backward(ctx, grad_output):
+            finite_rows = torch.isfinite(grad_output).all(dim=-1, keepdim=True)
+            g = torch.where(finite_rows, grad_output, torch.zeros_like(grad_output))
+            nrm = torch.linalg.vector_norm(g, dim=-1)
+            live = nrm > 0
+            if not bool(live.any()):
+                return g
+            median = torch.median(nrm[live])
+            if not bool(torch.isfinite(median)) or float(median) <= 0.0:
+                return g
+            scale = torch.clamp(ctx.kappa * median / (nrm + 1e-30), max=1.0)
+            return g * scale.unsqueeze(-1)
+
+    return _ClipRowsToMedian.apply(x)
+
+
+def compute_action_targets(a_pi, grad_a, active, *, clip_kappa, step_rms, action_bound=1.0):
+    """Compute clipped, RMS-stepped action targets and diagnostics.
+
+    Args:
+        a_pi: Policy actions of shape ``[H, N, A]`` (detached).
+        grad_a: Gradient of ``-J`` with respect to actions ``[H, N, A]``.
+            The ascent direction is ``g = -grad_a``.
+        active: Boolean mask ``[H, N]`` of live transitions.
+        clip_kappa: Median-relative per-sample clip multiplier (``<= 0`` disables).
+        step_rms: Target RMS step size in action units.
+        action_bound: Symmetric bound for valid actions (``<= 0`` disables).
+
+    Returns:
+        ``(targets, weights, stats)`` where ``targets`` has shape ``[H, N, A]``,
+        ``weights`` has shape ``[H, N]``, and ``stats`` is a dict of scalars.
+    """
+    import torch
+
+    with torch.no_grad():
+        g = -grad_a.detach()
+        nonfin = (~torch.isfinite(g)).any(dim=-1)
+        g = torch.where(torch.isfinite(g), g, torch.zeros_like(g))
+        nrm = torch.linalg.vector_norm(g, dim=-1)
+        live = active.bool() & (nrm > 0)
+        nlive = int(live.sum().item())
+        scale = torch.ones_like(nrm)
+        if nlive > 0:
+            med_raw = torch.median(nrm[live])
+            if clip_kappa > 0 and bool(torch.isfinite(med_raw)) and float(med_raw) > 0.0:
+                thr = clip_kappa * med_raw
+                scale = torch.clamp(thr / (nrm + 1e-30), max=1.0)
+                g = g * scale.unsqueeze(-1)
+            clipped_frac = float((live & (scale < 1.0)).sum().item()) / nlive
+            mean_shrink = float((1.0 - scale[live]).mean().item())
+            outlier_frac = float((live & (nrm > 100.0 * med_raw)).sum().item()) / nlive
+            ss = (g[live] ** 2).sum()
+            count = nlive * g.shape[-1]
+            eta = step_rms / torch.sqrt(ss / count + 1e-30)
+        else:
+            clipped_frac = 0.0
+            mean_shrink = 0.0
+            outlier_frac = 0.0
+            eta = torch.tensor(0.0, device=g.device, dtype=g.dtype)
+
+        if action_bound > 0:
+            base = torch.clamp(a_pi.detach(), -action_bound, action_bound)
+            targets = torch.clamp(base + eta * g, -action_bound, action_bound)
+            saturated = (a_pi.detach().abs() > action_bound).any(dim=-1)
+            weights = (live | saturated).to(g.dtype)
+        else:
+            targets = a_pi.detach() + eta * g
+            weights = live.to(g.dtype)
+
+        stats = {
+            "nabla_clip_fraction": clipped_frac,
+            "nabla_mean_shrink": mean_shrink,
+            "nabla_outlier_100x_fraction": outlier_frac,
+            "nabla_nonfinite_rows": int(nonfin.sum().item()),
+            "nabla_step_rms": float(step_rms),
+            "nabla_eta": float(eta),
+        }
+        return targets, weights, stats
+
+
+class _ActionTargetBuffer:
+    """Ring buffer storing the last ``capacity`` windows of (obs, target, weight)."""
+
+    def __init__(self, capacity):
+        self.capacity = max(int(capacity), 1)
+        self.slots = []
+        self.cursor = 0
+        self.count = 0
+
+    def push(self, obs_dict, targets, weights):
+        entry = (
+            {name: tensor.detach() for name, tensor in obs_dict.items()},
+            targets.detach(),
+            weights.detach(),
+        )
+        if len(self.slots) < self.capacity:
+            self.slots.append(entry)
+        else:
+            self.slots[self.cursor] = entry
+        self.cursor = (self.cursor + 1) % self.capacity
+        self.count += 1
+
+    def sample(self, batch_size, device):
+        import torch
+
+        nfill = len(self.slots)
+        horizon, num_envs = self.slots[0][1].shape[:2]
+        si = torch.randint(0, nfill, (batch_size,), device=device)
+        ti = torch.randint(0, horizon, (batch_size,), device=device)
+        ei = torch.randint(0, num_envs, (batch_size,), device=device)
+
+        obs_names = list(self.slots[0][0].keys())
+        obs_out = {}
+        for name in obs_names:
+            stacked = torch.stack([slot[0][name].to(device) for slot in self.slots], dim=0)
+            obs_out[name] = stacked[si, ti, ei]
+        tgts = torch.stack([slot[1].to(device) for slot in self.slots], dim=0)[si, ti, ei]
+        wgts = torch.stack([slot[2].to(device) for slot in self.slots], dim=0)[si, ti, ei]
+        return obs_out, tgts, wgts
+
+    def state_dict(self):
+        return {
+            "capacity": self.capacity,
+            "cursor": self.cursor,
+            "count": self.count,
+            "slots": [
+                ({k: v.cpu() for k, v in obs.items()}, tgt.cpu(), wgt.cpu()) for obs, tgt, wgt in self.slots
+            ],
+        }
+
+    def load_state_dict(self, saved, device):
+        self.capacity = saved["capacity"]
+        self.cursor = saved["cursor"]
+        self.count = saved["count"]
+        self.slots = [
+            ({k: v.to(device) for k, v in obs.items()}, tgt.to(device), wgt.to(device))
+            for obs, tgt, wgt in saved["slots"]
+        ]
+
+
+class NablaLearner:
+    """Unified learner for ∇Mimic (arXiv:2610.41654) and ∇PO (arXiv:2611.39503)."""
+
+    def __init__(self, actor, observation, settings, *, variant="nabla_po"):
+        import torch
+
+        if variant not in ("nabla_mimic", "nabla_po"):
+            raise ValueError(f"Unknown Nabla variant: {variant!r}")
+        self.variant = variant
+        self.settings = settings
+        self.device = observation["state"].device
+
+        self.critic = create_value_network(
+            actor,
+            observation,
+            settings["critic_hidden"],
+            activation=settings.get("critic_activation", "silu"),
+            layer_norm=bool(settings.get("critic_layer_norm", False)),
+        )
+        self.target = deepcopy(self.critic).requires_grad_(False).eval()
+        self.optimizer = torch.optim.Adam(self.critic.parameters(), lr=settings["critic_learning_rate"])
+
+        self.ema_actor = deepcopy(actor).requires_grad_(False).eval()
+        self.ema_steps = 0
+
+        self.target_buffer = _ActionTargetBuffer(settings["target_windows"])
+        self.iteration = 0
+        self.critic_buffer = None
+        self.bootstrap_mean = 0.0
+        self._last_rollout = None
+
+    def rollout(
+        self,
+        actor,
+        environment,
+        observation,
+        *,
+        horizon,
+        discount,
+        stochastic,
+        checkpoint_actor,
+        sum_rewards,
+    ):
+        """Run a differentiable horizon window, recording per-step action gradients.
+
+        Returns ``-J`` (mean over environments of discounted window return) plus
+        stores ``a_pi``, action perturbation ``deltas`` (for ``d(-J)/da_t``),
+        pre-transition observations, and TD(lambda) targets.
+        """
+        import torch
+        from torch.utils.checkpoint import checkpoint
+
+        weight = torch.ones(environment.num_envs, device=environment.device)
+        total = torch.zeros_like(weight)
+        cot_clip = float(self.settings["cot_clip"])
+        act_noise = float(self.settings["act_noise"])
+        buffer_device = "cpu" if self.settings.get("critic_buffer_device") == "cpu" else environment.device
+
+        obs_records, a_pi_records, delta_records = [], [], []
+        rewards, values, dones, active_records, bootstraps = [], [], [], [], []
+
+        for step in range(horizon):
+            obs_records.append({name: tensor.detach().to(buffer_device) for name, tensor in observation.items()})
+            # Forward policy action (detached for target regression input).
+            raw_action = (
+                checkpoint(actor, observation, deterministic=not stochastic, use_reentrant=False)
+                if checkpoint_actor
+                else actor(observation, deterministic=not stochastic)
+            )
+            a_pi_records.append(raw_action.detach())
+            # Zero-initialized leaf perturbation captures exact d(-J)/da_t cleanly
+            # without backpropagating through the actor during the env backward pass.
+            delta = torch.zeros_like(raw_action.detach(), requires_grad=True)
+            delta_records.append(delta)
+            applied = raw_action.detach() + delta
+            if act_noise > 0:
+                applied = applied + torch.randn_like(applied) * act_noise
+            if cot_clip > 0:
+                applied = clip_rows_to_median(applied, cot_clip)
+
+            observation, reward, terminal, timeout, info = environment.step(applied)
+            valid = ~terminal & info["active"]
+            next_observation = {
+                name: torch.where(valid.reshape((-1,) + (1,) * (tensor.ndim - 1)), tensor, 0)
+                for name, tensor in info["terminal_observation"].items()
+            }
+            next_value = self.target(next_observation)
+            next_value = torch.where(valid, next_value, 0)
+            boundary = timeout | (step == horizon - 1)
+            bootstrap = torch.where(boundary, discount * weight * next_value, 0)
+            total = total + weight * reward + bootstrap
+            weight = torch.where(terminal | timeout, 1.0, weight * discount)
+
+            rewards.append(reward.detach())
+            values.append(next_value.detach())
+            dones.append(terminal | timeout | ~info["active"])
+            active_records.append(info["active"])
+            bootstraps.append(bootstrap.detach())
+
+        targets = lambda_returns(
+            torch.stack(rewards),
+            torch.stack(values),
+            torch.stack(dones),
+            discount=discount,
+            trace_lambda=self.settings["trace_lambda"],
+        )
+        self.critic_buffer = (
+            {name: torch.cat([sample[name] for sample in obs_records]) for name in obs_records[0]},
+            targets.flatten(),
+            torch.cat(active_records),
+        )
+        self._last_rollout = {
+            "obs": {name: torch.stack([sample[name] for sample in obs_records], dim=0) for name in obs_records[0]},
+            "a_pi": torch.stack(a_pi_records, dim=0),
+            "deltas": delta_records,
+            "active": torch.stack(active_records, dim=0),
+        }
+        self.bootstrap_mean = float(torch.stack(bootstraps).sum(dim=0).mean())
+        return -total.mean() / (1 if sum_rewards else horizon)
+
+    def step_actor_targets(self, actor, actor_optimizer, loss):
+        """Differentiate ``loss`` w.r.t. per-step actions, build clipped targets, regress actor."""
+        import torch
+        from torch import nn
+
+        rec = self._last_rollout
+        if rec is None:
+            raise RuntimeError("rollout() must be called before step_actor_targets()")
+
+        deltas = rec["deltas"]
+        grad_list = torch.autograd.grad(loss, deltas, allow_unused=True)
+        grad_a = torch.stack(
+            [g if g is not None else torch.zeros_like(d) for g, d in zip(grad_list, deltas, strict=True)],
+            dim=0,
+        )
+
+        decay_steps = int(self.settings.get("target_decay_steps", 0))
+        step_rms = float(self.settings["step_rms"]) * _cosine_fraction(
+            self.iteration, decay_steps, float(self.settings["step_floor"])
+        )
+        targets, weights, stats = compute_action_targets(
+            rec["a_pi"],
+            grad_a,
+            rec["active"],
+            clip_kappa=float(self.settings["target_clip"]),
+            step_rms=step_rms,
+            action_bound=float(self.settings["action_bound"]),
+        )
+        self.target_buffer.push(rec["obs"], targets, weights)
+        self.iteration += 1
+
+        reg_steps = int(self.settings["target_steps"])
+        batch_size = int(self.settings["target_batch"])
+        grad_clip = float(self.settings.get("actor_grad_clip", 1.0))
+
+        reg_losses, reg_norms = [], []
+        for _ in range(reg_steps):
+            obs_b, tgt_b, wgt_b = self.target_buffer.sample(batch_size, self.device)
+            actor_optimizer.zero_grad(set_to_none=True)
+            pred = actor(obs_b, deterministic=True)
+            err = (pred - tgt_b) ** 2
+            per_row = err.mean(dim=-1)
+            denom = torch.clamp(wgt_b.sum(), min=1.0)
+            reg_loss = (wgt_b * per_row).sum() / denom
+            reg_loss.backward()
+            norm = nn.utils.clip_grad_norm_(actor.parameters(), grad_clip, error_if_nonfinite=True)
+            actor_optimizer.step()
+            reg_losses.append(reg_loss.detach())
+            reg_norms.append(norm.detach())
+
+        self._update_ema(actor)
+        self._last_rollout = None
+        stats["nabla_reg_loss"] = float(torch.stack(reg_losses).mean())
+        stats["gradient_norm"] = float(torch.stack(reg_norms).mean())
+        stats["loss"] = float(loss.detach())
+        return stats
+
+    def _update_ema(self, actor):
+        """Polyak average the actor with standard warmup."""
+        import torch
+
+        decay = float(self.settings.get("ema_decay", 0.999))
+        if decay <= 0:
+            return
+        self.ema_steps += 1
+        eff_decay = min(decay, (1.0 + self.ema_steps) / (10.0 + self.ema_steps))
+        with torch.no_grad():
+            for ema_p, src_p in zip(self.ema_actor.parameters(), actor.parameters(), strict=True):
+                ema_p.lerp_(src_p, 1.0 - eff_decay)
+
+    def update(self):
+        """Fit detached TD(lambda) targets to the critic, then Polyak-update target."""
+        import torch
+        from torch import nn
+
+        observation, targets, active = self.critic_buffer
+        indices = active.nonzero(as_tuple=False).flatten()
+        if not len(indices):
+            raise RuntimeError(f"{self.variant} rollout contains no active transitions")
+        losses, norms = [], []
+        grad_clip = float(self.settings.get("critic_grad_clip", 1.0))
+        with torch.backends.cudnn.flags(
+            enabled=torch.backends.cudnn.enabled,
+            benchmark=False,
+            deterministic=True,
+            allow_tf32=torch.backends.cudnn.allow_tf32,
+        ):
+            for _ in range(self.settings["critic_iterations"]):
+                order = indices[torch.randperm(len(indices), device=indices.device)]
+                for batch in order.tensor_split(min(self.settings["critic_batches"], len(indices))):
+                    self.optimizer.zero_grad(set_to_none=True)
+                    batch_obs = {name: tensor[batch].to(self.device) for name, tensor in observation.items()}
+                    prediction = self.critic(batch_obs)
+                    batch_loss = ((prediction - targets[batch].to(self.device)) ** 2).mean()
+                    batch_loss.backward()
+                    norm = nn.utils.clip_grad_norm_(self.critic.parameters(), grad_clip, error_if_nonfinite=True)
+                    self.optimizer.step()
+                    losses.append(batch_loss.detach())
+                    norms.append(norm.detach())
+        with torch.no_grad():
+            for target, source in zip(self.target.parameters(), self.critic.parameters(), strict=True):
+                target.lerp_(source, self.settings["target_tau"])
+        self.critic_buffer = None
+        return {
+            "critic_loss": float(torch.stack(losses).mean()),
+            "critic_gradient_norm": float(torch.stack(norms).mean()),
+            "critic_target_mean": float(targets[indices].mean()),
+            "actor_bootstrap_mean": self.bootstrap_mean,
+        }
+
+    def state_dict(self):
+        return {
+            "variant": self.variant,
+            "critic": self.critic.state_dict(),
+            "target": self.target.state_dict(),
+            "optimizer": self.optimizer.state_dict(),
+            "ema_actor": self.ema_actor.state_dict(),
+            "ema_steps": self.ema_steps,
+            "target_buffer": self.target_buffer.state_dict(),
+            "iteration": self.iteration,
+        }
+
+    def load_state_dict(self, saved):
+        self.critic.load_state_dict(saved["critic"])
+        self.target.load_state_dict(saved["target"])
+        self.optimizer.load_state_dict(saved["optimizer"])
+        self.ema_actor.load_state_dict(saved["ema_actor"])
+        self.ema_steps = saved["ema_steps"]
+        self.target_buffer.load_state_dict(saved["target_buffer"], self.device)
+        self.iteration = saved["iteration"]

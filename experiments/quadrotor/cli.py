@@ -80,8 +80,20 @@ def _create_parser():
         "--init-critic-checkpoint", type=Path, help="Native Q weights and frozen target for a warm start"
     )
     parser.add_argument(
-        "--algorithm", choices=("bptt", "shac", "shac_q", "shac_q_grad", "abpt", "sapo"), default="bptt"
+        "--algorithm",
+        choices=("bptt", "shac", "shac_q", "shac_q_grad", "abpt", "sapo", "nabla_mimic", "nabla_po"),
+        default="bptt",
     )
+    parser.add_argument("--nabla-cot-clip", type=float, help="Per-step BPTT cotangent median-clip multiplier")
+    parser.add_argument("--nabla-target-clip", type=float, default=3.0, help="Action-gradient median-clip multiplier")
+    parser.add_argument("--nabla-target-steps", type=int, default=8, help="Regression steps per update")
+    parser.add_argument("--nabla-target-windows", type=int, default=1, help="Ring buffer window count")
+    parser.add_argument("--nabla-target-batch", type=int, default=256, help="Regression minibatch size")
+    parser.add_argument("--nabla-step-rms", type=float, default=0.1, help="Target RMS action step size")
+    parser.add_argument("--nabla-step-floor", type=float, default=0.3, help="Cosine decay floor for target RMS step")
+    parser.add_argument("--nabla-act-noise", type=float, help="Exploration action noise added inside rollout")
+    parser.add_argument("--nabla-ema-decay", type=float, default=0.999, help="EMA actor decay (0 disables)")
+    parser.add_argument("--nabla-action-bound", type=float, default=1.0, help="Symmetric action clamp for targets")
     parser.add_argument(
         "--abpt-zero-weight", type=float, default=0.5, help="0-step mixture weight; zero selects N-step only"
     )
@@ -146,7 +158,17 @@ def _training_budget(profile, *, updates=None, horizon=None, algorithm="bptt"):
     if updates is None:
         updates = 500 if profile == "hover_visual" else 300 if hover_task else 50
     if horizon is None:
-        horizon = 64 if hover_task else 150 if algorithm in ("shac_q", "shac_q_grad", "abpt", "sapo") else 24
+        horizon = (
+            64
+            if hover_task
+            else 150
+            if algorithm in ("shac_q", "shac_q_grad", "abpt", "sapo")
+            else 8
+            if algorithm == "nabla_po"
+            else 64
+            if algorithm == "nabla_mimic"
+            else 24
+        )
     return updates, horizon
 
 
@@ -162,8 +184,15 @@ def _resolve_algorithm_options(args):
     }.items():
         if getattr(args, name) is None:
             setattr(args, name, value)
+    if args.algorithm in ("nabla_mimic", "nabla_po"):
+        if args.nabla_cot_clip is None:
+            args.nabla_cot_clip = 3.0 if args.algorithm == "nabla_mimic" else 0.0
+        if args.nabla_act_noise is None:
+            args.nabla_act_noise = 0.1 if args.algorithm == "nabla_mimic" else 0.2
     if args.discount is None:
-        args.discount = 0.997 if q_shac else 0.99 if args.algorithm in ("shac", "sapo") else 1.0
+        args.discount = (
+            0.997 if q_shac else 0.99 if args.algorithm in ("shac", "sapo", "nabla_mimic", "nabla_po") else 1.0
+        )
 
 
 def main():
@@ -186,6 +215,13 @@ def main():
         parser.error("ABPT visited-state initialization is incompatible with --reset-each-update")
     if not math.isfinite(args.abpt_zero_weight) or not 0 <= args.abpt_zero_weight <= 1 or args.abpt_state_capacity < 0:
         parser.error("ABPT requires zero weight in [0, 1] and nonnegative state capacity")
+    if args.algorithm in ("nabla_mimic", "nabla_po"):
+        if args.nabla_target_steps < 1 or args.nabla_target_windows < 1 or args.nabla_target_batch < 1:
+            parser.error("Nabla target steps, windows, and batch must be positive")
+        if args.nabla_step_rms <= 0 or not 0 < args.nabla_step_floor <= 1:
+            parser.error("Nabla step-rms must be positive and step-floor must be in (0, 1]")
+        if args.nabla_act_noise < 0 or args.nabla_ema_decay < 0 or args.nabla_ema_decay >= 1:
+            parser.error("Nabla act-noise must be >= 0 and ema-decay must be in [0, 1)")
     if args.algorithm == "sapo" and args.critic_buffer_device != "device":
         parser.error("SAPO stores its rollout batch on the training device")
     for name in ("entropy_temperature", "temperature_learning_rate"):
