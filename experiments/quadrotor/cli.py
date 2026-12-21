@@ -81,7 +81,7 @@ def _create_parser():
     )
     parser.add_argument(
         "--algorithm",
-        choices=("bptt", "shac", "shac_q", "shac_q_grad", "abpt", "sapo", "nabla_mimic", "nabla_po"),
+        choices=("bptt", "shac", "shac_q", "shac_q_grad", "abpt", "sapo", "nabla_mimic", "nabla_po", "ppo", "grpo"),
         default="bptt",
     )
     parser.add_argument("--nabla-cot-clip", type=float, help="Per-step BPTT cotangent median-clip multiplier")
@@ -94,6 +94,12 @@ def _create_parser():
     parser.add_argument("--nabla-act-noise", type=float, help="Exploration action noise added inside rollout")
     parser.add_argument("--nabla-ema-decay", type=float, default=0.999, help="EMA actor decay (0 disables)")
     parser.add_argument("--nabla-action-bound", type=float, default=1.0, help="Symmetric action clamp for targets")
+    parser.add_argument("--rl-clip-eps", type=float, default=0.2, help="PPO/GRPO clipping epsilon")
+    parser.add_argument("--rl-entropy-coef", type=float, default=0.01, help="PPO/GRPO entropy bonus coefficient")
+    parser.add_argument("--rl-epochs", type=int, default=4, help="PPO/GRPO update epochs per rollout")
+    parser.add_argument("--rl-minibatches", type=int, default=4, help="PPO/GRPO minibatches per epoch")
+    parser.add_argument("--grpo-group-size", type=int, default=8, help="GRPO group size for advantage normalization")
+    parser.add_argument("--grpo-kl-coef", type=float, default=0.01, help="GRPO KL penalty coefficient")
     parser.add_argument(
         "--abpt-zero-weight", type=float, default=0.5, help="0-step mixture weight; zero selects N-step only"
     )
@@ -191,7 +197,7 @@ def _resolve_algorithm_options(args):
             args.nabla_act_noise = 0.1 if args.algorithm == "nabla_mimic" else 0.2
     if args.discount is None:
         args.discount = (
-            0.997 if q_shac else 0.99 if args.algorithm in ("shac", "sapo", "nabla_mimic", "nabla_po") else 1.0
+            0.997 if q_shac else 0.99 if args.algorithm in ("shac", "sapo", "nabla_mimic", "nabla_po", "ppo", "grpo") else 1.0
         )
 
 
@@ -222,6 +228,11 @@ def main():
             parser.error("Nabla step-rms must be positive and step-floor must be in (0, 1]")
         if args.nabla_act_noise < 0 or args.nabla_ema_decay < 0 or args.nabla_ema_decay >= 1:
             parser.error("Nabla act-noise must be >= 0 and ema-decay must be in [0, 1)")
+    if args.algorithm in ("ppo", "grpo"):
+        if args.rl_clip_eps <= 0 or args.rl_epochs < 1 or args.rl_minibatches < 1:
+            parser.error("PPO/GRPO require positive clip-eps, epochs, and minibatches")
+        if args.algorithm == "grpo" and (args.grpo_group_size < 1 or args.grpo_kl_coef < 0):
+            parser.error("GRPO requires positive group-size and non-negative kl-coef")
     if args.algorithm == "sapo" and args.critic_buffer_device != "device":
         parser.error("SAPO stores its rollout batch on the training device")
     for name in ("entropy_temperature", "temperature_learning_rate"):

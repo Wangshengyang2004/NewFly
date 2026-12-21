@@ -160,7 +160,7 @@ def train(args, actor, configuration):
     }
     if args.lr_schedule != "constant":
         settings["learning_rate_schedule"] = schedule
-    if settings["algorithm"] in ("shac", "shac_q", "shac_q_grad", "abpt", "sapo", "nabla_mimic", "nabla_po"):
+    if settings["algorithm"] in ("shac", "shac_q", "shac_q_grad", "abpt", "sapo", "nabla_mimic", "nabla_po", "ppo", "grpo"):
         from .shac import SHAC  # noqa: PLC0415
 
         settings["shac"] = {
@@ -234,6 +234,22 @@ def train(args, actor, configuration):
             )
             shac = NablaLearner(
                 actor, environment.get_observation(), settings["shac"], variant=settings["algorithm"]
+            )
+        elif settings["algorithm"] in ("ppo", "grpo"):
+            from .rl import GRPO, PPO  # noqa: PLC0415
+
+            settings["shac"].update(
+                clip_eps=args.rl_clip_eps,
+                entropy_coef=args.rl_entropy_coef,
+                ppo_epochs=args.rl_epochs,
+                ppo_minibatches=args.rl_minibatches,
+                actor_grad_clip=0.5,
+                critic_grad_clip=0.5,
+                group_size=args.grpo_group_size,
+                kl_coef=args.grpo_kl_coef,
+            )
+            shac = (PPO if settings["algorithm"] == "ppo" else GRPO)(
+                actor, environment.get_observation(), settings["shac"]
             )
         else:
             shac = SHAC(actor, environment.get_observation(), settings["shac"])
@@ -327,11 +343,41 @@ def train(args, actor, configuration):
             started = time.perf_counter()
             factor = learning_rate_factor(update * args.num_envs * args.horizon, **schedule)
             update_learning_rates(optimizer, initial_rates, factor)
-            if shac is not None:
+            if shac is not None and shac.optimizer is not None:
                 update_learning_rates(
                     shac.optimizer, [args.critic_learning_rate] * len(shac.optimizer.param_groups), factor
                 )
             observation = environment.reset() if reset_each_update or update == 1 else environment.get_observation()
+            if settings["algorithm"] in ("ppo", "grpo"):
+                shac.rollout(
+                    actor,
+                    environment,
+                    observation,
+                    horizon=args.horizon,
+                    discount=discount,
+                )
+                row = {"update": update, **shac.step_update(actor, optimizer)}
+                row["learning_rate"] = optimizer.param_groups[0]["lr"]
+                if shac.optimizer is not None:
+                    row["critic_learning_rate"] = shac.optimizer.param_groups[0]["lr"]
+                environment.detach()
+                row["elapsed_seconds"] = time.perf_counter() - started
+                row["samples_per_second"] = args.num_envs * args.horizon / row["elapsed_seconds"]
+                row["samples"] = update * args.num_envs * args.horizon
+                budget_reached = max_seconds is not None and time.perf_counter() - training_started >= max_seconds
+                if update % args.eval_interval == 0 or update == args.updates or budget_reached:
+                    row.update(evaluate(actor, validation, validation_steps))
+                    print(json.dumps(row), flush=True)
+                row["wall_seconds"] = previous_wall_seconds + time.perf_counter() - training_started
+                metrics.append(row)
+                telemetry.write(row)
+                log.write(json.dumps(row) + "\n")
+                log.flush()
+                if "validation_reward" in row:
+                    save(update)
+                if budget_reached:
+                    break
+                continue
             if shac is not None:
                 loss = shac.rollout(
                     actor,
