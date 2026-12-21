@@ -1,0 +1,9 @@
+{
+  "profile": "hover_visual",
+  "scene": "newton/examples/assets/quadrotor/hover_room.usda",
+  "physics_dt": 0.005,
+  "integrator": "euler",
+  "control_dt": 0.03,
+  "delay_steps": 2,
+  "max_episode_steps": 256
+}

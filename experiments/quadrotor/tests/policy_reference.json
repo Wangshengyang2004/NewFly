@@ -1,0 +1,16 @@
+{
+  "attribution": "Numerical reference adapted from VisFly (MIT), https://github.com/SJTU-ViSYS-team/VisFly; see experiments/quadrotor/CITATION.md.",
+  "fixture_sha256": "e0072c133a94ae11fb8ee1bb331271450120a73f37d13fa3b6b39c46b67db450",
+  "capture": {
+    "physics_dt": 0.03,
+    "control_dt": 0.03,
+    "delay_steps": 2
+  },
+  "reference_sha256": {
+    "checkpoint": "31eed0923787df7e40c56fbe245d6b9461279f49c56ac5f29380433b5be0b76b",
+    "disturbance_task": "760ac6f7d0151f7344c519aed29d28c9013f3b6bbeecde17d4fa9adb6c0b55b5",
+    "actor": "a07e8c468a2e39baf73dc84d208376a2e1ffe8d2d7c5117f815b3e2959388f4e",
+    "flight_dynamics": "9db07cda0bcb0a7a9623b4f1bf33d38f55441453973c17c2bdce144fcb62d33b",
+    "vehicle_parameters": "abc6f959abad68a6eae13f14dfb3b23275f6c7c8964d1ed1c7fc02ebb92b5225"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "attribution": "Numerical reference adapted from VisFly (MIT), https://github.com/SJTU-ViSYS-team/VisFly; see experiments/quadrotor/CITATION.md.",
+  "fixture_sha256": "96ab48cb44431f0918fe0503c32e73c9334d744bb3d4dfcff1da6c34cb748324",
+  "capture": {
+    "steps": 100,
+    "starts": [
+      [
+        2,
+        0,
+        2
+      ]
+    ]
+  },
+  "reference_sha256": {
+    "rotation_conversions": "eabda83d4cbcbe5195fe2ab62fb0312dd859e6c593dc7f3e1f99c7ede782c025",
+    "task_configuration": "d325bee24e6486fa8a901edbaea1c32a9c7351e123ea0a7aef2441c069bb9c69",
+    "checkpoint": "7fa5439330a4ee9f8c6228b2bdc3f8bca6338e0837b1b0c21566c423682c0fc5"
+  }
+}

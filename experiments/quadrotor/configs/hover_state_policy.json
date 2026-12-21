@@ -1,0 +1,16 @@
+{
+  "features": [
+    192
+  ],
+  "hidden": [
+    192,
+    96
+  ],
+  "activation": "relu",
+  "distribution": "tanh_normal",
+  "log_std_bounds": [
+    -10,
+    2
+  ],
+  "separate_std": true
+}

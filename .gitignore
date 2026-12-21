@@ -76,3 +76,6 @@ docs/_static/viser/
 
 # Notebook checkpoints
 **/*.ipynb_checkpoints/
+
+# Quadrotor experiment artifacts
+/runs/

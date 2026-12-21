@@ -1,0 +1,17 @@
+{
+  "features": [192],
+  "hidden": [192, 96],
+  "activation": "relu",
+  "distribution": "tanh_normal",
+  "log_std_bounds": [-10, 2],
+  "separate_std": true,
+  "depth_shape": [1, 64, 64],
+  "depth": {
+    "channel": [8, 16, 16],
+    "kernel_size": 2,
+    "stride": 2,
+    "padding": 1,
+    "layer": [32]
+  },
+  "preserve_state_initialization": true
+}

@@ -1,0 +1,14 @@
+{
+  "features": [512],
+  "hidden": [512, 512],
+  "activation": "leaky_relu",
+  "distribution": "tanh_normal",
+  "depth_shape": [1, 12, 16],
+  "depth": {
+    "channel": [32, 64, 128],
+    "kernel_size": 2,
+    "stride": 2,
+    "padding": 1,
+    "layer": [256]
+  }
+}

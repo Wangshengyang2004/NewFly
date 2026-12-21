@@ -1,0 +1,12 @@
+# Install Torch from https://download.pytorch.org/whl/cu128 first.
+# Official CUDA 12 compatibility wheel; see NVIDIA Warp's installation guide.
+warp-lang @ https://github.com/NVIDIA/warp/releases/download/v1.19.0/warp_lang-1.19.0+cu12-py3-none-manylinux_2_28_x86_64.whl
+numpy==2.2.6
+usd-core==26.8
+newton-usd-schemas==0.6.0
+pyglet==2.1.14
+matplotlib==3.10.7
+Pillow>=11.3.0
+requests>=2.25.0
+scipy>=1.11.0
+tensorboard>=2.20,<3
