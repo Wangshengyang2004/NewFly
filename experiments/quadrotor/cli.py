@@ -100,6 +100,7 @@ def _create_parser():
     parser.add_argument("--rl-minibatches", type=int, default=4, help="PPO/GRPO minibatches per epoch")
     parser.add_argument("--grpo-group-size", type=int, default=8, help="GRPO group size for advantage normalization")
     parser.add_argument("--grpo-kl-coef", type=float, default=0.01, help="GRPO KL penalty coefficient")
+    parser.add_argument("--grpo-ref-refresh", type=int, default=0, help="Refresh GRPO frozen ref actor every N updates (0=never)")
     parser.add_argument(
         "--abpt-zero-weight", type=float, default=0.5, help="0-step mixture weight; zero selects N-step only"
     )
@@ -222,6 +223,19 @@ def main():
     if not math.isfinite(args.abpt_zero_weight) or not 0 <= args.abpt_zero_weight <= 1 or args.abpt_state_capacity < 0:
         parser.error("ABPT requires zero weight in [0, 1] and nonnegative state capacity")
     if args.algorithm in ("nabla_mimic", "nabla_po"):
+        if args.stochastic:
+            parser.error("NablaMimic and NablaPO use deterministic policy targets with --nabla-act-noise; omit --stochastic")
+        for name in (
+            "nabla_cot_clip",
+            "nabla_target_clip",
+            "nabla_step_rms",
+            "nabla_step_floor",
+            "nabla_act_noise",
+            "nabla_ema_decay",
+            "nabla_action_bound",
+        ):
+            if not math.isfinite(getattr(args, name)):
+                parser.error(f"--{name.replace('_', '-')} must be finite")
         if args.nabla_target_steps < 1 or args.nabla_target_windows < 1 or args.nabla_target_batch < 1:
             parser.error("Nabla target steps, windows, and batch must be positive")
         if args.nabla_step_rms <= 0 or not 0 < args.nabla_step_floor <= 1:
@@ -229,10 +243,18 @@ def main():
         if args.nabla_act_noise < 0 or args.nabla_ema_decay < 0 or args.nabla_ema_decay >= 1:
             parser.error("Nabla act-noise must be >= 0 and ema-decay must be in [0, 1)")
     if args.algorithm in ("ppo", "grpo"):
+        for name in ("rl_clip_eps", "rl_entropy_coef", "grpo_kl_coef"):
+            if not math.isfinite(getattr(args, name)):
+                parser.error(f"--{name.replace('_', '-')} must be finite")
         if args.rl_clip_eps <= 0 or args.rl_epochs < 1 or args.rl_minibatches < 1:
             parser.error("PPO/GRPO require positive clip-eps, epochs, and minibatches")
-        if args.algorithm == "grpo" and (args.grpo_group_size < 1 or args.grpo_kl_coef < 0):
-            parser.error("GRPO requires positive group-size and non-negative kl-coef")
+        if args.rl_entropy_coef < 0:
+            parser.error("PPO/GRPO require non-negative entropy-coef")
+        if args.algorithm == "grpo":
+            if args.grpo_group_size < 2 or args.grpo_kl_coef < 0 or args.grpo_ref_refresh < 0:
+                parser.error("GRPO requires group-size >= 2, kl-coef >= 0, and ref-refresh >= 0")
+            if args.num_envs is not None and args.num_envs % args.grpo_group_size != 0:
+                parser.error(f"GRPO requires --num-envs ({args.num_envs}) divisible by --grpo-group-size ({args.grpo_group_size})")
     if args.algorithm == "sapo" and args.critic_buffer_device != "device":
         parser.error("SAPO stores its rollout batch on the training device")
     for name in ("entropy_temperature", "temperature_learning_rate"):

@@ -6,13 +6,24 @@
 Both perform detached rollouts (no environment autodiff graph) for fast
 apples-to-apples comparison against first-order learners (BPTT, SHAC, Q-SHAC,
 ABPT, SAPO, ∇Mimic, ∇PO) in NewFly.
+
+References:
+  - PPO: Schulman et al. (2017), arXiv:1707.06347
+  - GRPO: Shao et al. (2024), DeepSeekMath, arXiv:2402.03300 §4.1, Eq. 4
 """
 
+from copy import deepcopy
+import math
+
+from .nabla import _deterministic_cudnn
 from .shac import create_value_network
 
 
 def _policy_params(actor, observation):
-    """Return ``(mean, std, distribution_name)`` matching ``PolicyQuadrotor``."""
+    """Return ``(mean, std, distribution_name)`` matching ``PolicyQuadrotor``.
+
+    Rejects deterministic-only actors rather than inventing exploration noise.
+    """
     import torch
 
     state_features = actor.state_extractor(observation["state"])
@@ -29,8 +40,15 @@ def _policy_params(actor, observation):
     elif std_bounds is not None:
         std = std_bounds[0] + (std_bounds[1] - std_bounds[0]) * torch.sigmoid(actor._std_layer(std_latent) + 2)
     else:
-        std = torch.full_like(mean, 0.2)
+        raise ValueError("PPO/GRPO require a stochastic actor with std_bounds or log_std_bounds")
     return mean, std, actor.configuration["distribution"]
+
+
+def _tanh_correction(raw_actions):
+    """Numerically stable Jacobian log-det correction matching ``policy.py``."""
+    import torch
+
+    return 2.0 * (math.log(2.0) - raw_actions - torch.nn.functional.softplus(-2.0 * raw_actions))
 
 
 def sample_action_and_log_prob(actor, observation):
@@ -43,7 +61,7 @@ def sample_action_and_log_prob(actor, observation):
         raw = dist.sample()
         if dist_name == "tanh_normal":
             action = raw.tanh()
-            log_prob = (dist.log_prob(raw) - torch.log(1.0 - action.pow(2) + 1e-6)).sum(dim=-1)
+            log_prob = (dist.log_prob(raw) - _tanh_correction(raw)).sum(dim=-1)
         else:
             action = raw.clamp(-1.0, 1.0)
             log_prob = dist.log_prob(raw).sum(dim=-1)
@@ -51,14 +69,17 @@ def sample_action_and_log_prob(actor, observation):
 
 
 def evaluate_log_prob_and_entropy(actor, observation, raw_actions):
-    """Evaluate ``(log_prob, entropy)`` for ``raw_actions`` with gradients."""
+    """Evaluate ``(log_prob, latent_entropy)`` for ``raw_actions`` with gradients.
+
+    For ``tanh_normal``, ``log_prob`` includes the exact stable tanh Jacobian
+    correction. ``entropy`` is the base Gaussian entropy (common regularizer).
+    """
     import torch
 
     mean, std, dist_name = _policy_params(actor, observation)
     dist = torch.distributions.Normal(mean, std)
     if dist_name == "tanh_normal":
-        action = raw_actions.tanh()
-        log_prob = (dist.log_prob(raw_actions) - torch.log(1.0 - action.pow(2) + 1e-6)).sum(dim=-1)
+        log_prob = (dist.log_prob(raw_actions) - _tanh_correction(raw_actions)).sum(dim=-1)
     else:
         log_prob = dist.log_prob(raw_actions).sum(dim=-1)
     entropy = dist.entropy().sum(dim=-1)
@@ -82,27 +103,63 @@ def compute_gae(rewards, values, next_values, dones, *, discount, gae_lambda):
         return advantages, returns
 
 
-def compute_group_advantages(returns, *, group_size, eps=1e-6):
-    """Normalize discounted returns within contiguous groups of size ``group_size``.
+def compute_group_advantages(returns, *, group_size, valid=None, eps=1e-6):
+    """Outcome-level GRPO group normalization over active valid members.
 
     Args:
-        returns: Tensor of shape ``[T, N]`` or ``[N]``.
-        group_size: Number of environments per GRPO comparison group.
-            If ``N`` is not divisible by ``group_size``, normalizes globally.
+        returns: Tensor of shape ``[N]`` (one scalar return per trajectory).
+        group_size: Number of trajectories per shared-initial-state group (``>= 2``).
+        valid: Optional boolean mask ``[N]``. Inactive entries are excluded from
+            group means/stds and assigned zero advantage.
     """
     import torch
 
+    if group_size < 2:
+        raise ValueError(f"GRPO requires group_size >= 2, got {group_size}")
+    n = returns.shape[-1]
+    if n % group_size != 0:
+        raise ValueError(f"GRPO requires num_envs ({n}) divisible by group_size ({group_size})")
+
     with torch.no_grad():
-        n = returns.shape[-1]
-        if group_size > 1 and n % group_size == 0:
-            grouped = returns.reshape(*returns.shape[:-1], n // group_size, group_size)
-            mean = grouped.mean(dim=-1, keepdim=True)
-            std = grouped.std(dim=-1, keepdim=True, unbiased=False)
-            normed = (grouped - mean) / (std + eps)
-            return normed.reshape_as(returns)
-        mean = returns.mean(dim=-1, keepdim=True)
-        std = returns.std(dim=-1, keepdim=True, unbiased=False)
-        return (returns - mean) / (std + eps)
+        grouped = returns.double().reshape(n // group_size, group_size)
+        if valid is None:
+            mask = torch.ones_like(grouped, dtype=torch.bool)
+        else:
+            mask = valid.bool().reshape(n // group_size, group_size)
+        count = mask.sum(dim=-1, keepdim=True).to(grouped.dtype)
+        safe_count = torch.clamp(count, min=1.0)
+        mean = torch.where(mask, grouped, torch.zeros_like(grouped)).sum(dim=-1, keepdim=True) / safe_count
+        diff = torch.where(mask, grouped - mean, torch.zeros_like(grouped))
+        var = (diff * diff).sum(dim=-1, keepdim=True) / safe_count
+        std = torch.sqrt(var)
+        normed = torch.where(mask & (count > 1), diff / (std + eps), torch.zeros_like(grouped))
+        return normed.to(returns.dtype).reshape_as(returns)
+
+
+def _replicate_group_states(environment, group_size):
+    """Sample one initial state per group and replicate across all group members."""
+    import torch
+
+    num_envs = environment.num_envs
+    if num_envs % group_size != 0:
+        raise ValueError(f"GRPO requires num_envs ({num_envs}) divisible by group_size ({group_size})")
+    obs = environment.reset()
+    state = environment.state_dict()
+    num_groups = num_envs // group_size
+    source_idx = torch.arange(num_groups, device=environment.device).repeat_interleave(group_size)
+
+    def _tile(obj):
+        if isinstance(obj, torch.Tensor) and obj.ndim >= 1 and obj.shape[0] == num_envs:
+            return obj[source_idx.to(obj.device)].clone()
+        if isinstance(obj, dict):
+            return {k: _tile(v) for k, v in obj.items()}
+        if isinstance(obj, list) and len(obj) == num_envs:
+            return [obj[int(i)] for i in source_idx.cpu().tolist()]
+        return obj
+
+    tiled = _tile(state)
+    environment.load_state_dict(tiled)
+    return environment.get_observation()
 
 
 class PPO:
@@ -111,13 +168,16 @@ class PPO:
     def __init__(self, actor, observation, settings):
         import torch
 
+        # Validate stochastic actor eagerly.
+        with torch.no_grad():
+            _policy_params(actor, observation)
         self.settings = settings
         self.device = observation["state"].device
         self.critic = create_value_network(
             actor,
             observation,
             settings["critic_hidden"],
-            activation=settings.get("critic_activation", "tanh" if False else "elu"),
+            activation=settings.get("critic_activation", "elu"),
             layer_norm=bool(settings.get("critic_layer_norm", False)),
         )
         self.optimizer = torch.optim.Adam(self.critic.parameters(), lr=settings["critic_learning_rate"])
@@ -187,44 +247,47 @@ class PPO:
         minibatches = max(int(self.settings["ppo_minibatches"]), 1)
         grad_clip = float(self.settings.get("actor_grad_clip", 0.5))
         critic_grad_clip = float(self.settings.get("critic_grad_clip", 0.5))
+        obs_dev = obs_all["state"].device
 
         p_losses, v_losses, entropies, kls, a_norms, c_norms = [], [], [], [], [], []
-        for _ in range(epochs):
-            order = indices[torch.randperm(len(indices), device=indices.device)]
-            for batch in order.tensor_split(min(minibatches, len(indices))):
-                b_obs = {k: v[batch].to(self.device) for k, v in obs_all.items()}
-                b_raw = raw_all[batch].to(self.device)
-                b_old_logp = old_logp_all[batch].to(self.device)
-                b_adv = adv_norm[batch].to(self.device)
-                b_ret = ret_all[batch].to(self.device)
+        with _deterministic_cudnn():
+            for _ in range(epochs):
+                order = indices[torch.randperm(len(indices), device=indices.device)]
+                for batch in order.tensor_split(min(minibatches, len(indices))):
+                    stored_idx = batch.to(obs_dev)
+                    b_obs = {k: v[stored_idx].to(self.device) for k, v in obs_all.items()}
+                    b_raw = raw_all[stored_idx].to(self.device)
+                    b_old_logp = old_logp_all[stored_idx].to(self.device)
+                    b_adv = adv_norm[batch].to(self.device)
+                    b_ret = ret_all[batch].to(self.device)
 
-                new_logp, entropy = evaluate_log_prob_and_entropy(actor, b_obs, b_raw)
-                log_ratio = torch.clamp(new_logp - b_old_logp, -20.0, 20.0)
-                ratio = log_ratio.exp()
-                surr1 = ratio * b_adv
-                surr2 = ratio.clamp(1.0 - clip_eps, 1.0 + clip_eps) * b_adv
-                policy_loss = -torch.min(surr1, surr2).mean() - entropy_coef * entropy.mean()
+                    new_logp, entropy = evaluate_log_prob_and_entropy(actor, b_obs, b_raw)
+                    log_ratio = torch.clamp(new_logp - b_old_logp, -20.0, 20.0)
+                    ratio = log_ratio.exp()
+                    surr1 = ratio * b_adv
+                    surr2 = ratio.clamp(1.0 - clip_eps, 1.0 + clip_eps) * b_adv
+                    policy_loss = -torch.min(surr1, surr2).mean() - entropy_coef * entropy.mean()
 
-                actor_optimizer.zero_grad(set_to_none=True)
-                policy_loss.backward()
-                anorm = nn.utils.clip_grad_norm_(actor.parameters(), grad_clip, error_if_nonfinite=True)
-                actor_optimizer.step()
+                    actor_optimizer.zero_grad(set_to_none=True)
+                    policy_loss.backward()
+                    anorm = nn.utils.clip_grad_norm_(actor.parameters(), grad_clip, error_if_nonfinite=True)
+                    actor_optimizer.step()
 
-                pred_v = self.critic(b_obs)
-                value_loss = ((pred_v - b_ret) ** 2).mean()
-                self.optimizer.zero_grad(set_to_none=True)
-                value_loss.backward()
-                cnorm = nn.utils.clip_grad_norm_(self.critic.parameters(), critic_grad_clip, error_if_nonfinite=True)
-                self.optimizer.step()
+                    pred_v = self.critic(b_obs)
+                    value_loss = ((pred_v - b_ret) ** 2).mean()
+                    self.optimizer.zero_grad(set_to_none=True)
+                    value_loss.backward()
+                    cnorm = nn.utils.clip_grad_norm_(self.critic.parameters(), critic_grad_clip, error_if_nonfinite=True)
+                    self.optimizer.step()
 
-                with torch.no_grad():
-                    approx_kl = ((ratio - 1.0) - log_ratio).mean()
-                p_losses.append(policy_loss.detach())
-                v_losses.append(value_loss.detach())
-                entropies.append(entropy.mean().detach())
-                kls.append(approx_kl.detach())
-                a_norms.append(anorm.detach())
-                c_norms.append(cnorm.detach())
+                    with torch.no_grad():
+                        approx_kl = (torch.expm1(log_ratio) - log_ratio).mean()
+                    p_losses.append(policy_loss.detach())
+                    v_losses.append(value_loss.detach())
+                    entropies.append(entropy.mean().detach())
+                    kls.append(approx_kl.detach())
+                    a_norms.append(anorm.detach())
+                    c_norms.append(cnorm.detach())
 
         self.buffer = None
         return {
@@ -246,58 +309,89 @@ class PPO:
 
 
 class GRPO:
-    """Group Relative Policy Optimization (critic-free, group-normalized returns)."""
+    """Group Relative Policy Optimization (DeepSeekMath §4.1, Eq. 4).
+
+    Uses:
+      - Shared initial states across every group of ``group_size`` environments.
+      - Active-only outcome-level group advantage normalization.
+      - Frozen reference policy for the exact unbiased KL estimator
+        ``exp(log pi_ref - log pi_theta) - (log pi_ref - log pi_theta) - 1``.
+    """
 
     def __init__(self, actor, observation, settings):
+        import torch
+
+        with torch.no_grad():
+            _policy_params(actor, observation)
+        group_size = int(settings["group_size"])
+        if group_size < 2:
+            raise ValueError(f"GRPO requires group_size >= 2, got {group_size}")
         self.settings = settings
         self.device = observation["state"].device
+        self.ref_actor = deepcopy(actor).requires_grad_(False).eval()
+        self.ref_updates = 0
         self.optimizer = None  # No critic optimizer.
         self.buffer = None
 
     def rollout(self, actor, environment, observation, *, horizon, discount):
-        """Collect a detached ``[horizon, num_envs]`` rollout with group-normalized returns."""
+        """Collect shared-initial-state trajectory groups for outcome-level GRPO."""
         import torch
 
+        group_size = int(self.settings["group_size"])
+        observation = _replicate_group_states(environment, group_size)
         buffer_device = "cpu" if self.settings.get("critic_buffer_device") == "cpu" else environment.device
-        obs_list, raw_list, logp_list = [], [], []
-        rewards, dones, active_list = [], [], []
+        obs_list, raw_list, logp_list, ref_logp_list = [], [], [], []
+        rewards, active_list = [], []
+
+        # Track whether each trajectory is still within its first episode (before any reset).
+        alive = torch.ones(environment.num_envs, dtype=torch.bool, device=environment.device)
+        traj_returns = torch.zeros(environment.num_envs, dtype=torch.float32, device=environment.device)
+        traj_valid = torch.zeros(environment.num_envs, dtype=torch.bool, device=environment.device)
+        disc_pow = torch.ones(environment.num_envs, dtype=torch.float32, device=environment.device)
+
         with torch.no_grad():
             for _ in range(horizon):
+                step_mask = alive.clone()
                 obs_list.append({k: v.detach().to(buffer_device) for k, v in observation.items()})
                 action, raw, logp = sample_action_and_log_prob(actor, observation)
+                ref_logp, _ = evaluate_log_prob_and_entropy(self.ref_actor, observation, raw)
                 observation, reward, terminal, timeout, info = environment.step(action)
+
+                valid_step = step_mask & info["active"]
+                traj_returns = traj_returns + torch.where(valid_step, disc_pow * reward, torch.zeros_like(reward))
+                traj_valid = traj_valid | valid_step
+                disc_pow = disc_pow * discount
+
                 raw_list.append(raw.detach().to(buffer_device))
                 logp_list.append(logp.detach().to(buffer_device))
+                ref_logp_list.append(ref_logp.detach().to(buffer_device))
                 rewards.append(reward.detach().to(buffer_device))
-                dones.append((terminal | timeout | ~info["active"]).to(buffer_device))
-                active_list.append(info["active"].to(buffer_device))
+                active_list.append(valid_step.to(buffer_device))
 
-        rew_t = torch.stack(rewards)
-        done_t = torch.stack(dones)
-        # Compute discounted return-to-go per trajectory without crossing resets.
-        returns = torch.zeros_like(rew_t)
-        running = torch.zeros_like(rew_t[0])
-        for step in reversed(range(horizon)):
-            running = rew_t[step] + discount * (~done_t[step]).to(rew_t.dtype) * running
-            returns[step] = running
+                # Stop accumulating once a trajectory terminates or times out so
+                # post-reset episodes never pollute the shared-initial-state group.
+                alive = alive & ~terminal & ~timeout & info["active"]
 
-        advantages = compute_group_advantages(returns, group_size=int(self.settings["group_size"]))
+        group_adv = compute_group_advantages(traj_returns, group_size=group_size, valid=traj_valid)
+        # Broadcast one outcome-level advantage across every valid step of that trajectory.
+        adv_t = group_adv.to(buffer_device).unsqueeze(0).expand(horizon, -1)
         self.buffer = (
             {k: torch.cat([s[k] for s in obs_list]) for k in obs_list[0]},
             torch.cat(raw_list),
             torch.cat(logp_list),
-            advantages.flatten(),
+            torch.cat(ref_logp_list),
+            adv_t.reshape(-1),
             torch.cat(active_list),
-            float(rew_t.mean()),
+            float(torch.stack(rewards).mean()),
         )
-        return float(rew_t.sum(dim=0).mean())
+        return float(traj_returns[traj_valid].mean()) if bool(traj_valid.any()) else 0.0
 
     def step_update(self, actor, actor_optimizer):
-        """Run GRPO clipped surrogate updates using group-relative advantages."""
+        """Run GRPO clipped surrogate updates with reference-policy KL penalty."""
         import torch
         from torch import nn
 
-        obs_all, raw_all, old_logp_all, adv_all, active, mean_reward = self.buffer
+        obs_all, raw_all, old_logp_all, ref_logp_all, adv_all, active, mean_reward = self.buffer
         indices = active.nonzero(as_tuple=False).flatten()
         if not len(indices):
             raise RuntimeError("GRPO rollout contains no active transitions")
@@ -308,46 +402,65 @@ class GRPO:
         epochs = int(self.settings["ppo_epochs"])
         minibatches = max(int(self.settings["ppo_minibatches"]), 1)
         grad_clip = float(self.settings.get("actor_grad_clip", 0.5))
+        obs_dev = obs_all["state"].device
 
         p_losses, entropies, kls, a_norms = [], [], [], []
-        for _ in range(epochs):
-            order = indices[torch.randperm(len(indices), device=indices.device)]
-            for batch in order.tensor_split(min(minibatches, len(indices))):
-                b_obs = {k: v[batch].to(self.device) for k, v in obs_all.items()}
-                b_raw = raw_all[batch].to(self.device)
-                b_old_logp = old_logp_all[batch].to(self.device)
-                b_adv = adv_all[batch].to(self.device)
+        with _deterministic_cudnn():
+            for _ in range(epochs):
+                order = indices[torch.randperm(len(indices), device=indices.device)]
+                for batch in order.tensor_split(min(minibatches, len(indices))):
+                    stored_idx = batch.to(obs_dev)
+                    b_obs = {k: v[stored_idx].to(self.device) for k, v in obs_all.items()}
+                    b_raw = raw_all[stored_idx].to(self.device)
+                    b_old_logp = old_logp_all[stored_idx].to(self.device)
+                    b_ref_logp = ref_logp_all[stored_idx].to(self.device)
+                    b_adv = adv_all[stored_idx].to(self.device)
 
-                new_logp, entropy = evaluate_log_prob_and_entropy(actor, b_obs, b_raw)
-                log_ratio = torch.clamp(new_logp - b_old_logp, -20.0, 20.0)
-                ratio = log_ratio.exp()
-                surr1 = ratio * b_adv
-                surr2 = ratio.clamp(1.0 - clip_eps, 1.0 + clip_eps) * b_adv
-                # Approximate KL penalty (Schulman unbiased estimator >= 0).
-                kl_pen = (ratio - 1.0) - log_ratio
-                policy_loss = -torch.min(surr1, surr2).mean() - entropy_coef * entropy.mean() + kl_coef * kl_pen.mean()
+                    new_logp, entropy = evaluate_log_prob_and_entropy(actor, b_obs, b_raw)
+                    log_ratio = torch.clamp(new_logp - b_old_logp, -20.0, 20.0)
+                    ratio = log_ratio.exp()
+                    surr1 = ratio * b_adv
+                    surr2 = ratio.clamp(1.0 - clip_eps, 1.0 + clip_eps) * b_adv
 
-                actor_optimizer.zero_grad(set_to_none=True)
-                policy_loss.backward()
-                anorm = nn.utils.clip_grad_norm_(actor.parameters(), grad_clip, error_if_nonfinite=True)
-                actor_optimizer.step()
+                    # DeepSeekMath Eq. 4 unbiased KL(pi_theta || pi_ref) >= 0 estimator.
+                    log_ref_ratio = torch.clamp(b_ref_logp - new_logp, -20.0, 20.0)
+                    kl_pen = torch.expm1(log_ref_ratio) - log_ref_ratio
 
-                p_losses.append(policy_loss.detach())
-                entropies.append(entropy.mean().detach())
-                kls.append(kl_pen.mean().detach())
-                a_norms.append(anorm.detach())
+                    policy_loss = (
+                        -torch.min(surr1, surr2).mean() - entropy_coef * entropy.mean() + kl_coef * kl_pen.mean()
+                    )
+
+                    actor_optimizer.zero_grad(set_to_none=True)
+                    policy_loss.backward()
+                    anorm = nn.utils.clip_grad_norm_(actor.parameters(), grad_clip, error_if_nonfinite=True)
+                    actor_optimizer.step()
+
+                    p_losses.append(policy_loss.detach())
+                    entropies.append(entropy.mean().detach())
+                    kls.append(kl_pen.mean().detach())
+                    a_norms.append(anorm.detach())
+
+        self.ref_updates += 1
+        refresh_every = int(self.settings.get("grpo_ref_refresh", 0))
+        if refresh_every > 0 and self.ref_updates % refresh_every == 0:
+            self.ref_actor.load_state_dict(actor.state_dict())
 
         self.buffer = None
         return {
             "loss": float(torch.stack(p_losses).mean()),
             "gradient_norm": float(torch.stack(a_norms).mean()),
             "grpo_entropy": float(torch.stack(entropies).mean()),
-            "grpo_approx_kl": float(torch.stack(kls).mean()),
+            "grpo_ref_kl": float(torch.stack(kls).mean()),
             "rollout_mean_reward": mean_reward,
         }
 
     def state_dict(self):
-        return {"variant": "grpo"}
+        return {
+            "variant": "grpo",
+            "ref_actor": self.ref_actor.state_dict(),
+            "ref_updates": self.ref_updates,
+        }
 
     def load_state_dict(self, saved):
-        pass
+        self.ref_actor.load_state_dict(saved["ref_actor"])
+        self.ref_updates = saved["ref_updates"]

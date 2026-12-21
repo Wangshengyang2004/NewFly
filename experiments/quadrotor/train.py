@@ -224,7 +224,7 @@ def train(args, actor, configuration):
                 target_batch=args.nabla_target_batch,
                 step_rms=args.nabla_step_rms,
                 step_floor=args.nabla_step_floor,
-                target_decay_steps=args.updates,
+                target_decay_steps=None,
                 act_noise=args.nabla_act_noise,
                 ema_decay=args.nabla_ema_decay,
                 action_bound=args.nabla_action_bound,
@@ -247,6 +247,7 @@ def train(args, actor, configuration):
                 critic_grad_clip=0.5,
                 group_size=args.grpo_group_size,
                 kl_coef=args.grpo_kl_coef,
+                grpo_ref_refresh=args.grpo_ref_refresh,
             )
             shac = (PPO if settings["algorithm"] == "ppo" else GRPO)(
                 actor, environment.get_observation(), settings["shac"]
@@ -257,6 +258,9 @@ def train(args, actor, configuration):
     metrics = []
     if args.resume:
         saved = torch.load(state_path, map_location="cpu", weights_only=True)
+        if settings["algorithm"] in ("nabla_mimic", "nabla_po"):
+            saved_decay = saved["settings"].get("shac", {}).get("target_decay_steps")
+            settings["shac"]["target_decay_steps"] = saved_decay
         if saved["settings"] != settings:
             raise ValueError("Resume settings differ from the saved training run")
         actor.load_state_dict(saved["actor"])
@@ -274,7 +278,10 @@ def train(args, actor, configuration):
     else:
         if state_path.exists() or args.checkpoint.exists():
             raise FileExistsError("Training output exists; select a new output or use --resume")
-        metrics = [{"update": 0, **evaluate(actor, validation, validation_steps)}]
+        if settings["algorithm"] in ("nabla_mimic", "nabla_po"):
+            shac.settings["target_decay_steps"] = args.updates
+        eval_actor = shac.eval_actor(actor) if hasattr(shac, "eval_actor") else actor
+        metrics = [{"update": 0, **evaluate(eval_actor, validation, validation_steps)}]
 
     write_manifest(
         args.output / "manifest.json",
@@ -287,7 +294,8 @@ def train(args, actor, configuration):
     def save(update):
         """Publish complete checkpoints through atomic file replacement."""
         temporary = args.checkpoint.with_suffix(args.checkpoint.suffix + ".tmp")
-        PolicyQuadrotor.save(temporary, actor, environment_configuration=environment.configuration)
+        export_actor = shac.eval_actor(actor) if hasattr(shac, "eval_actor") else actor
+        PolicyQuadrotor.save(temporary, export_actor, environment_configuration=environment.configuration)
         temporary.replace(args.checkpoint)
         temporary = state_path.with_suffix(".pt.tmp")
         torch.save(
@@ -366,7 +374,7 @@ def train(args, actor, configuration):
                 row["samples"] = update * args.num_envs * args.horizon
                 budget_reached = max_seconds is not None and time.perf_counter() - training_started >= max_seconds
                 if update % args.eval_interval == 0 or update == args.updates or budget_reached:
-                    row.update(evaluate(actor, validation, validation_steps))
+                    row.update(evaluate(shac.eval_actor(actor) if hasattr(shac, "eval_actor") else actor, validation, validation_steps))
                     print(json.dumps(row), flush=True)
                 row["wall_seconds"] = previous_wall_seconds + time.perf_counter() - training_started
                 metrics.append(row)
@@ -429,7 +437,7 @@ def train(args, actor, configuration):
             row["samples"] = update * args.num_envs * args.horizon
             budget_reached = max_seconds is not None and time.perf_counter() - training_started >= max_seconds
             if update % args.eval_interval == 0 or update == args.updates or budget_reached:
-                row.update(evaluate(actor, validation, validation_steps))
+                row.update(evaluate(shac.eval_actor(actor) if hasattr(shac, "eval_actor") else actor, validation, validation_steps))
                 print(json.dumps(row), flush=True)
             row["wall_seconds"] = previous_wall_seconds + time.perf_counter() - training_started
             metrics.append(row)

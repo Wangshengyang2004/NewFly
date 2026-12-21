@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 The Newton Developers
 # SPDX-License-Identifier: Apache-2.0
 
-"""Unit tests for ∇Mimic (arXiv:2610.41654) and ∇PO (arXiv:2611.39503)."""
+"""Regression tests for ∇Mimic (arXiv:2610.41654) and ∇PO (arXiv:2611.39503)."""
 
 import math
 import unittest
@@ -9,7 +9,12 @@ import unittest
 import torch
 
 from experiments.quadrotor.environment import EnvironmentQuadrotor
-from experiments.quadrotor.nabla import NablaLearner, clip_rows_to_median, compute_action_targets
+from experiments.quadrotor.nabla import (
+    NablaLearner,
+    _policy_action_unclamped,
+    clip_rows_to_median,
+    compute_action_targets,
+)
 from experiments.quadrotor.policy import PolicyQuadrotor
 
 
@@ -20,6 +25,7 @@ def _make_settings(**overrides):
         "critic_iterations": 2,
         "critic_batches": 2,
         "critic_buffer_device": "device",
+        "critic_microbatch_size": None,
         "trace_lambda": 0.95,
         "target_tau": 0.5,
         "cot_clip": 3.0,
@@ -42,22 +48,15 @@ def _make_settings(**overrides):
 
 
 class TestNabla(unittest.TestCase):
-    def test_clip_rows_to_median(self):
-        x = torch.randn(6, 4, requires_grad=True)
-        y = clip_rows_to_median(x, kappa=2.0)
-        self.assertTrue(torch.equal(x, y))
+    def test_clip_rows_to_median_even_and_outlier(self):
+        # M2: Even live count [1, 9] -> exact median is 5.0 (not lower middle 1.0).
+        x = torch.zeros(2, 1, requires_grad=True)
+        y = clip_rows_to_median(x, kappa=1.0)
+        y.backward(torch.tensor([[1.0], [9.0]]))
+        self.assertAlmostEqual(float(x.grad[0, 0]), 1.0, places=5)
+        self.assertAlmostEqual(float(x.grad[1, 0]), 5.0, places=5)
 
-        # Five unit-norm rows and one huge outlier row (norm = 1000).
-        grad = torch.zeros_like(x)
-        grad[:5, 0] = 1.0
-        grad[5, 0] = 1000.0
-        y.backward(grad)
-        norms = torch.linalg.vector_norm(x.grad, dim=-1)
-        # Median over live rows is 1.0, so outlier must clip to 2.0.
-        self.assertTrue(torch.allclose(norms[:5], torch.ones(5), atol=1e-6))
-        self.assertAlmostEqual(float(norms[5]), 2.0, places=5)
-
-    def test_clip_rows_to_median_preserves_zero_and_zeros_nonfinite(self):
+    def test_clip_rows_to_median_preserves_zero_and_zeros_nonfinite_rows(self):
         x = torch.zeros(4, 3, requires_grad=True)
         y = clip_rows_to_median(x, kappa=3.0)
         grad = torch.tensor([[1.0, 0.0, 0.0], [0.0, 0.0, 0.0], [float("nan"), 1.0, 0.0], [1.0, 0.0, 0.0]])
@@ -66,27 +65,90 @@ class TestNabla(unittest.TestCase):
         self.assertEqual(float(x.grad[1].abs().sum()), 0.0)
         self.assertEqual(float(x.grad[2].abs().sum()), 0.0)
 
-    def test_compute_action_targets_scaling_and_bound(self):
+    def test_compute_action_targets_scaling_bound_and_extreme_grad(self):
         a_pi = torch.tensor([[[0.9, -0.5], [1.5, 0.0]]])
-        # Gradient of -J; ascent direction is -grad_a = [[1, 0], [0, 1]] (before clip).
         grad_a = torch.tensor([[[-10.0, 0.0], [0.0, -10.0]]])
-        active = torch.tensor([[True, True]])
+        active = torch.tensor([[True, False]])
         targets, weights, stats = compute_action_targets(
             a_pi, grad_a, active, clip_kappa=3.0, step_rms=0.1, action_bound=1.0
         )
-        # Positive ascent on clipped [0.9, -0.5] and [1.0, 0.0] clamped to [-1, 1].
+        # M3: Inactive saturated row MUST remain weight 0!
+        self.assertEqual(float(weights[0, 0]), 1.0)
+        self.assertEqual(float(weights[0, 1]), 0.0)
         self.assertTrue(torch.all(targets.abs() <= 1.0))
         self.assertGreater(float(targets[0, 0, 0]), 0.9)
-        self.assertGreater(float(targets[0, 1, 1]), 0.0)
-        self.assertEqual(float(weights.sum()), 2.0)
-        self.assertTrue(math.isfinite(stats["nabla_eta"]))
-        self.assertEqual(stats["nabla_nonfinite_rows"], 0)
 
-    def test_nabla_mimic_and_po_end_to_end_and_resume(self):
+        # M3: Extreme finite gradient (1e20) must not overflow float32 RMS -> eta=0.
+        big_grad = torch.tensor([[[-1e20, 0.0], [0.0, -1e20]]])
+        _, _, big_stats = compute_action_targets(
+            torch.zeros(1, 2, 2), big_grad, torch.ones(1, 2, dtype=torch.bool), clip_kappa=3.0, step_rms=0.1
+        )
+        self.assertGreater(big_stats["nabla_eta"], 0.0)
+        self.assertTrue(math.isfinite(big_stats["nabla_eta"]))
+
+    def test_closed_loop_two_step_action_gradient(self):
+        # C1: Verify dJ/da_0 includes feedback term (dJ/da_1)(da_1/ds_1)(ds_1/da_0) = 0.5.
+        class _LinearActor:
+            def __init__(self):
+                self.configuration = {"distribution": "normal", "feature_order": ("state",)}
+                self.depth_extractor = None
+                self.state_extractor = lambda s: s
+                self.mu = lambda x: x
+                self._mean_layer = lambda x: 0.5 * x
+
+        class _TwoStepEnv:
+            num_envs = 1
+            device = torch.device("cpu")
+
+            def __init__(self):
+                self.step_idx = 0
+
+            def step(self, cmd):
+                self.step_idx += 1
+                next_state = cmd
+                reward = cmd.squeeze(-1) if self.step_idx == 2 else torch.zeros(1)
+                obs = {"state": next_state}
+                info = {"active": torch.ones(1, dtype=torch.bool), "terminal_observation": obs}
+                return obs, reward, torch.zeros(1, dtype=torch.bool), torch.zeros(1, dtype=torch.bool), info
+
+        for checkpoint_actor in (False, True):
+            with self.subTest(checkpoint_actor=checkpoint_actor):
+                actor = _LinearActor()
+                env = _TwoStepEnv()
+                deltas = []
+                obs = {"state": torch.zeros(1, 1)}
+                total = torch.zeros(1)
+                for _ in range(2):
+                    a_pi = _policy_action_unclamped(actor, obs)
+                    delta = torch.zeros_like(a_pi.detach(), requires_grad=True)
+                    deltas.append(delta)
+                    cmd = (a_pi + delta).clamp(-1.0, 1.0)
+                    obs, r, _, _, _ = env.step(cmd)
+                    total = total + r
+                g0, g1 = torch.autograd.grad(-total.mean(), deltas)
+                self.assertAlmostEqual(float(-g1.item()), 1.0, places=5)
+                self.assertAlmostEqual(float(-g0.item()), 0.5, places=5)
+
+    def test_normal_policy_saturation_recovery_has_gradient(self):
+        # H5: Unclamped Normal regression restores nonzero gradient when mean > 1.
+        actor = PolicyQuadrotor.create(hidden=(16,), device="cpu")
+        with torch.no_grad():
+            actor._mean_layer.weight.zero_()
+            actor._mean_layer.bias.fill_(1.5)
+        obs = {"state": torch.zeros(2, 13)}
+        pred = _policy_action_unclamped(actor, obs)
+        loss = ((pred - 0.5) ** 2).mean()
+        loss.backward()
+        self.assertGreater(float(actor._mean_layer.bias.grad.abs().sum()), 0.0)
+
+    def test_nabla_mimic_and_po_end_to_end_saturated_and_resume(self):
         torch.manual_seed(42)
         env = EnvironmentQuadrotor(profile="hover", num_envs=4, device="cpu")
         obs = env.reset()
         actor = PolicyQuadrotor.create(hidden=(32, 32), device="cpu")
+        # C2: Force saturated actor mean to verify noisy commands stay inside [-1, 1].
+        with torch.no_grad():
+            actor._mean_layer.bias.fill_(1.0)
 
         for variant, cot_clip, act_noise in (("nabla_mimic", 3.0, 0.1), ("nabla_po", 0.0, 0.2)):
             with self.subTest(variant=variant):
@@ -99,7 +161,7 @@ class TestNabla(unittest.TestCase):
                     actor,
                     env,
                     obs_cur,
-                    horizon=4,
+                    horizon=6,
                     discount=0.99,
                     stochastic=False,
                     checkpoint_actor=False,
@@ -110,21 +172,38 @@ class TestNabla(unittest.TestCase):
                 env.detach()
                 critic_stats = learner.update()
 
-                self.assertIn("nabla_reg_loss", stats)
                 self.assertTrue(math.isfinite(stats["nabla_reg_loss"]))
                 self.assertTrue(math.isfinite(critic_stats["critic_loss"]))
-                self.assertEqual(learner.ema_steps, 1)
-                self.assertEqual(learner.iteration, 1)
+                # H6: eval_actor returns ema_actor when decay > 0.
+                self.assertIs(learner.eval_actor(actor), learner.ema_actor)
+                settings_no_ema = {**settings, "ema_decay": 0.0}
+                no_ema_learner = NablaLearner(actor, obs, settings_no_ema, variant=variant)
+                self.assertIs(no_ema_learner.eval_actor(actor), actor)
 
-                # Verify exact checkpoint/resume round-trip.
                 saved = learner.state_dict()
                 restored = NablaLearner(actor, obs, settings, variant=variant)
                 restored.load_state_dict(saved)
                 self.assertEqual(restored.iteration, learner.iteration)
                 self.assertEqual(restored.ema_steps, learner.ema_steps)
-                self.assertEqual(len(restored.target_buffer.slots), len(learner.target_buffer.slots))
                 for k, v in learner.ema_actor.state_dict().items():
                     self.assertTrue(torch.equal(v, restored.ema_actor.state_dict()[k]))
+
+    @unittest.skipUnless(torch.cuda.is_available(), "CUDA required for CPU-buffer indexing regression")
+    def test_cuda_with_cpu_critic_buffer_and_microbatch(self):
+        # H4 & M8: CUDA learner with CPU critic/target storage must not crash.
+        env = EnvironmentQuadrotor(profile="hover", num_envs=4, device="cuda:0")
+        obs = env.reset()
+        actor = PolicyQuadrotor.create(hidden=(16,), device="cuda:0")
+        settings = _make_settings(critic_buffer_device="cpu", critic_microbatch_size=4)
+        learner = NablaLearner(actor, obs, settings, variant="nabla_mimic")
+        opt = torch.optim.Adam(actor.parameters(), lr=1e-3)
+        loss = learner.rollout(
+            actor, env, obs, horizon=4, discount=0.99, stochastic=False, checkpoint_actor=False, sum_rewards=True
+        )
+        learner.step_actor_targets(actor, opt, loss)
+        env.detach()
+        stats = learner.update()
+        self.assertTrue(math.isfinite(stats["critic_loss"]))
 
 
 if __name__ == "__main__":

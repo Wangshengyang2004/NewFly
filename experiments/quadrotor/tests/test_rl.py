@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 The Newton Developers
 # SPDX-License-Identifier: Apache-2.0
 
-"""Unit tests for PPO and GRPO zero-order learners in NewFly."""
+"""Regression tests for PPO and GRPO zero-order learners in NewFly."""
 
 import math
 import unittest
@@ -10,7 +10,14 @@ import torch
 
 from experiments.quadrotor.environment import EnvironmentQuadrotor
 from experiments.quadrotor.policy import PolicyQuadrotor
-from experiments.quadrotor.rl import GRPO, PPO, compute_gae, compute_group_advantages
+from experiments.quadrotor.rl import (
+    GRPO,
+    PPO,
+    _tanh_correction,
+    compute_gae,
+    compute_group_advantages,
+    evaluate_log_prob_and_entropy,
+)
 
 
 def _make_settings(**overrides):
@@ -27,6 +34,7 @@ def _make_settings(**overrides):
         "critic_grad_clip": 0.5,
         "group_size": 2,
         "kl_coef": 0.01,
+        "grpo_ref_refresh": 0,
     }
     base.update(overrides)
     return base
@@ -39,23 +47,48 @@ class TestRL(unittest.TestCase):
         next_values = torch.tensor([[1.0, 1.0], [0.0, 0.0]])
         dones = torch.tensor([[True, False], [False, False]])
         adv, ret = compute_gae(rewards, values, next_values, dones, discount=0.9, gae_lambda=0.95)
-        # Env 0 resets at t=0 so future advantage does not leak back.
         self.assertAlmostEqual(float(adv[0, 0]), 1.0 + 0.9 * 1.0 - 0.5, places=5)
-        # Env 1 carries GAE backward across t=0.
         expected_t1 = 4.0 - 1.0
         expected_t0 = (2.0 + 0.9 * 1.0 - 0.5) + 0.9 * 0.95 * expected_t1
         self.assertAlmostEqual(float(adv[0, 1]), expected_t0, places=5)
         self.assertTrue(torch.allclose(ret, adv + values, atol=1e-6))
 
-    def test_compute_group_advantages_zero_mean_unit_std(self):
-        returns = torch.tensor([[1.0, 3.0, 10.0, 20.0]])
-        adv = compute_group_advantages(returns, group_size=2)
-        self.assertAlmostEqual(float(adv[0, :2].mean()), 0.0, places=5)
-        self.assertAlmostEqual(float(adv[0, 2:].mean()), 0.0, places=5)
-        self.assertTrue(torch.allclose(adv[0, :2], torch.tensor([-1.0, 1.0]), atol=1e-4))
-        self.assertTrue(torch.allclose(adv[0, 2:], torch.tensor([-1.0, 1.0]), atol=1e-4))
+    def test_compute_group_advantages_excludes_inactive(self):
+        # H2: Inactive zeros must not bias active advantages!
+        returns = torch.tensor([1.0, 2.0, 0.0, 0.0])
+        valid = torch.tensor([True, True, False, False])
+        adv = compute_group_advantages(returns, group_size=4, valid=valid)
+        self.assertAlmostEqual(float(adv[0]), -1.0, places=4)
+        self.assertAlmostEqual(float(adv[1]), 1.0, places=4)
+        self.assertEqual(float(adv[2]), 0.0)
+        self.assertEqual(float(adv[3]), 0.0)
 
-    def test_ppo_and_grpo_end_to_end_and_resume(self):
+    def test_tanh_log_prob_matches_stable_actor_at_saturation(self):
+        # M4: Verify exact match to PolicyQuadrotor at extreme raw=12.0.
+        actor = PolicyQuadrotor.create(hidden=(16,), distribution="tanh_normal", device="cpu")
+        obs = {"state": torch.zeros(1, 13)}
+        raw = torch.full((1, 4), 12.0)
+        log_prob, _ = evaluate_log_prob_and_entropy(actor, obs, raw)
+        with torch.no_grad():
+            latent = actor.mu(actor.state_extractor(obs["state"]))
+            mean = actor._mean_layer(latent)
+            lo, hi = actor.configuration["std_bounds"]
+            std = lo + (hi - lo) * torch.sigmoid(actor._std_layer(latent) + 2)
+            expected = (torch.distributions.Normal(mean, std).log_prob(raw) - _tanh_correction(raw)).sum(-1)
+        self.assertTrue(torch.isfinite(log_prob).all())
+        self.assertAlmostEqual(float(log_prob.item()), float(expected.item()), places=5)
+
+    def test_rejects_deterministic_only_actor(self):
+        # M5: Reject actors lacking both std_bounds and log_std_bounds.
+        actor = PolicyQuadrotor.create(hidden=(16,), std_bounds=None, log_std_bounds=None, device="cpu")
+        env = EnvironmentQuadrotor(profile="hover", num_envs=4, device="cpu")
+        obs = env.reset()
+        with self.assertRaises(ValueError):
+            PPO(actor, obs, _make_settings())
+        with self.assertRaises(ValueError):
+            GRPO(actor, obs, _make_settings())
+
+    def test_ppo_and_grpo_end_to_end_and_ref_kl_resume(self):
         torch.manual_seed(7)
         env = EnvironmentQuadrotor(profile="hover", num_envs=4, device="cpu")
         obs = env.reset()
@@ -75,10 +108,17 @@ class TestRL(unittest.TestCase):
 
                 self.assertTrue(math.isfinite(stats["loss"]))
                 self.assertTrue(math.isfinite(stats["gradient_norm"]))
+                if name == "grpo":
+                    self.assertIn("grpo_ref_kl", stats)
+                    self.assertGreaterEqual(stats["grpo_ref_kl"], 0.0)
 
                 saved = learner.state_dict()
                 restored = cls(actor, obs, settings)
                 restored.load_state_dict(saved)
+                if name == "grpo":
+                    self.assertEqual(restored.ref_updates, learner.ref_updates)
+                    for k, v in learner.ref_actor.state_dict().items():
+                        self.assertTrue(torch.equal(v, restored.ref_actor.state_dict()[k]))
 
 
 if __name__ == "__main__":
