@@ -23,6 +23,8 @@ class Profile(StrEnum):
     HOVER = "hover"
     HOVER_RAW = "hover_raw"
     HOVER_VISUAL = "hover_visual"
+    HOVER_EGO = "hover_ego"
+    HOVER_EGO_VISUAL = "hover_ego_visual"
     HOVER_HEADING = "hover_heading"
     NAVIGATION = "navigation"
     NAVIGATION_HIGH_RES = "navigation_high_res"

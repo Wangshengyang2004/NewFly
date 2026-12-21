@@ -161,9 +161,9 @@ def _create_parser():
 
 def _training_budget(profile, *, updates=None, horizon=None, algorithm="bptt"):
     """Resolve omitted task budgets while retaining explicit overrides."""
-    hover_task = profile in ("hover", "hover_raw", "hover_heading", "hover_visual")
+    hover_task = profile in ("hover", "hover_raw", "hover_heading", "hover_visual", "hover_ego", "hover_ego_visual")
     if updates is None:
-        updates = 500 if profile == "hover_visual" else 300 if hover_task else 50
+        updates = 500 if profile in ("hover_visual", "hover_ego_visual") else 300 if hover_task else 50
     if horizon is None:
         horizon = (
             64
@@ -380,7 +380,7 @@ def main():
         )
         depth = (
             {"channel": [32, 64, 128], "kernel_size": 2, "stride": 2, "padding": 1, "layer": [256]}
-            if profile.startswith("navigation") or profile == "hover_visual"
+            if profile.startswith("navigation") or profile in ("hover_visual", "hover_ego_visual")
             else None
         )
         policy_settings = {
@@ -388,7 +388,7 @@ def main():
             "separate_std": args.separate_std,
             "depth": depth,
             "distribution": "tanh_normal" if depth or args.algorithm in ("abpt", "sapo") else "normal",
-            "depth_shape": (1, 64, 64) if profile == "hover_visual" else (1, 12, 16),
+            "depth_shape": (1, 64, 64) if profile in ("hover_visual", "hover_ego_visual") else (1, 12, 16),
             "features": (args.actor_width,),
             "hidden": (args.actor_width, args.actor_width),
             "activation": "leaky_relu",

@@ -15,8 +15,8 @@ def observation(state, wind, target, profile):
     velocity, rate = state[:, 7:10] + wind, state[:, 10:13]
     if profile == Profile.HOVER_RAW:
         value = torch.cat((position, quaternion, velocity, rate), dim=1)
-    elif profile == Profile.HOVER_VISUAL:
-        # Ego-centric visual hover: scalar distance to target + IMU attitude & body rate;
+    elif profile in (Profile.HOVER_EGO, Profile.HOVER_EGO_VISUAL):
+        # Ego-centric hover: scalar distance to target + IMU attitude & body rate;
         # no privileged position vector or world-frame linear velocity.
         distance = (target - position).norm(dim=1, keepdim=True) / 10
         zeros_2 = torch.zeros_like(position[:, :2])

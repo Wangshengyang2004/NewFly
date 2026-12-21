@@ -93,7 +93,7 @@ class EnvironmentQuadrotor:
         self._observation = None
         self._reward = None
         navigation = self.profile in (Profile.NAVIGATION, Profile.NAVIGATION_HIGH_RES)
-        visual_hover = self.profile == Profile.HOVER_VISUAL
+        visual_hover = self.profile in (Profile.HOVER_VISUAL, Profile.HOVER_EGO_VISUAL)
         scene_required = navigation or visual_hover
         self.sensing = None
         self._bounds_collisions = None
@@ -325,7 +325,7 @@ class EnvironmentQuadrotor:
                 self.state, self.wind, self.target, self._generation, reset_mask=reset_mask
             )
         observation = hover.observation(self.state, self.wind, self.target, self.profile)
-        if self.profile == Profile.HOVER_VISUAL:
+        if self.profile in (Profile.HOVER_VISUAL, Profile.HOVER_EGO_VISUAL):
             import torch
 
             depth = self.sensing.depth_image(self.state)
