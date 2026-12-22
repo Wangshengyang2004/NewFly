@@ -225,7 +225,11 @@ def train(args, actor, configuration):
                 target_batch=(
                     args.nabla_target_batch
                     if args.nabla_target_batch is not None
-                    else math.ceil(args.num_envs * args.horizon / args.nabla_target_steps)
+                    else (
+                        args.num_envs * args.horizon
+                        if settings["algorithm"] == "nabla_po"
+                        else math.ceil(args.num_envs * args.horizon / args.nabla_target_steps)
+                    )
                 ),
                 step_rms=args.nabla_step_rms,
                 step_floor=args.nabla_step_floor,

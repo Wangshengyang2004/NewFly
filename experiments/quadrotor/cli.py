@@ -88,7 +88,7 @@ def _create_parser():
     parser.add_argument("--nabla-target-clip", type=float, default=3.0, help="Action-gradient median-clip multiplier")
     parser.add_argument("--nabla-target-steps", type=int, default=8, help="Regression steps per update")
     parser.add_argument("--nabla-target-windows", type=int, default=1, help="Ring buffer window count")
-    parser.add_argument("--nabla-target-batch", type=int, default=None, help="Regression minibatch size (default: ceil(num_envs * horizon / target_steps))")
+    parser.add_argument("--nabla-target-batch", type=int, default=None, help="Regression minibatch size (default: num_envs * horizon for nabla_po, ceil(num_envs * horizon / target_steps) for nabla_mimic)")
     parser.add_argument("--nabla-step-rms", type=float, default=0.1, help="Target RMS action step size")
     parser.add_argument("--nabla-step-floor", type=float, default=0.3, help="Cosine decay floor for target RMS step")
     parser.add_argument("--nabla-act-noise", type=float, help="Exploration action noise added inside rollout")
@@ -159,14 +159,14 @@ def _create_parser():
     return parser
 
 
-def _training_budget(profile, *, updates=None, horizon=None, algorithm="bptt"):
+def _training_budget(profile, *, updates=None, horizon=None, algorithm="bptt", max_episode_steps=None):
     """Resolve omitted task budgets while retaining explicit overrides."""
     hover_task = profile in ("hover", "hover_heading", "hover_visual", "hover_ego", "hover_ego_visual")
     if updates is None:
         updates = 500 if profile in ("hover_visual", "hover_ego_visual") else 300 if hover_task else 50
     if horizon is None:
         if algorithm == "grpo":
-            horizon = 256 if hover_task else 768
+            horizon = max_episode_steps if max_episode_steps is not None else (256 if hover_task else 768)
         elif algorithm == "nabla_po":
             horizon = 8
         elif algorithm == "nabla_mimic":
@@ -383,7 +383,11 @@ def main():
         configuration = resolve_configuration(configuration, training=True)
         profile = configuration["profile"]
         args.updates, args.horizon = _training_budget(
-            profile, updates=args.updates, horizon=args.horizon, algorithm=args.algorithm
+            profile,
+            updates=args.updates,
+            horizon=args.horizon,
+            algorithm=args.algorithm,
+            max_episode_steps=configuration.get("max_episode_steps"),
         )
         depth = (
             {"channel": [32, 64, 128], "kernel_size": 2, "stride": 2, "padding": 1, "layer": [256]}

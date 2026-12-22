@@ -142,6 +142,20 @@ class TestNabla(unittest.TestCase):
                 self.assertAlmostEqual(float(-g1[0, 0].item()), 1.0, places=5)
                 self.assertAlmostEqual(float(-g0[0, 0].item()), 0.5, places=5)
 
+    def test_real_env_saturated_action_preserves_gradient(self):
+        # B1: With the 1e-4 inset in _clamp_ste, gradients survive Warp's inner wp.clamp at saturation.
+        env = EnvironmentQuadrotor(profile="hover", num_envs=4, device="cpu", requires_grad=True)
+        obs = env.reset(seed=0)
+        actor = PolicyQuadrotor.create(hidden=(16,), distribution="normal", device="cpu")
+        with torch.no_grad():
+            actor._mean_layer.bias.fill_(1.5)
+        learner = NablaLearner(actor, obs, _make_settings(cot_clip=0.0, act_noise=0.0), variant="nabla_po")
+        loss = learner.rollout(
+            actor, env, obs, horizon=6, discount=0.99, stochastic=False, checkpoint_actor=False, sum_rewards=True
+        )
+        grads = torch.autograd.grad(loss, learner._last_rollout["deltas"])
+        self.assertTrue(any(float(g.abs().sum()) > 0.0 for g in grads), msg="Expected nonzero gradient at saturated action")
+
     def test_ste_clamp_preserves_gradient_outside_bounds(self):
         # H1: Saturated actions (a_pi = 1.2) must still receive nonzero gradient via STE clamp.
         from experiments.quadrotor.nabla import _clamp_ste

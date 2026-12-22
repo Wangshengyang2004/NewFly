@@ -361,7 +361,7 @@ class NablaLearner:
             # clipping receives the unclipped local closed-loop derivative dJ/da_t.
             delta = torch.zeros_like(applied.detach(), requires_grad=True)
             delta_records.append(delta)
-            command = _clamp_ste(applied + delta, -1.0, 1.0)
+            command = _clamp_ste(applied + delta, -1.0 + 1e-4, 1.0 - 1e-4)
 
             observation, reward, terminal, timeout, info = environment.step(command)
             valid = ~terminal & info["active"]

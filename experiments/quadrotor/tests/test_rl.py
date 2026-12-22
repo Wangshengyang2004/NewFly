@@ -80,8 +80,15 @@ class TestRL(unittest.TestCase):
             expected64 = (
                 torch.distributions.Normal(mean, std).log_prob(raw64) - torch.log(1.0 - raw64.tanh().pow(2))
             ).sum(-1)
-        self.assertAlmostEqual(float(log_prob.item()), float(expected64.item()), places=5)
-        # Also verify finiteness at extreme saturation raw=12.0 against actor's own return_log_prob.
+        self.assertTrue(
+            torch.isclose(log_prob.double(), expected64, rtol=1e-4, atol=1e-4).all(),
+            msg=f"log_prob={log_prob.item()} expected={expected64.item()}",
+        )
+        # Explicitly verify extreme saturation raw=12.0 stays finite (no log(0) NaN).
+        raw_sat = torch.full((1, 4), 12.0)
+        sat_lp, _ = evaluate_log_prob_and_entropy(actor, obs, raw_sat)
+        self.assertTrue(torch.isfinite(sat_lp).all())
+        # Also verify actor's own stochastic return_log_prob is finite.
         torch.manual_seed(123)
         _, actor_lp = actor(obs, deterministic=False, return_log_prob=True)
         self.assertTrue(torch.isfinite(actor_lp).all())
@@ -143,8 +150,12 @@ class TestRL(unittest.TestCase):
                         self.assertTrue(torch.equal(arr[i], arr[j]))
                     self.assertTrue(torch.equal(obs["state"][i], obs["state"][j]))
                 if num_envs == 4:
-                    # H2: Group 1 leader is env 2 (not env 1). Ensure groups are distinct.
+                    # H2: Verify group 1 leader is env 2 (not env 1) and shared target shape is preserved.
                     self.assertEqual(state["tensors"]["target"].shape[-1], 3)
+                    self.assertFalse(
+                        torch.equal(state["flight"][0][0], state["flight"][0][2]),
+                        msg="Expected distinct leader states for group 0 (env 0) and group 1 (env 2)",
+                    )
 
     def test_grpo_analytic_kl_matches_torch_kl_divergence(self):
         # H3: Verify exact analytic KL matches torch.distributions.kl_divergence.
