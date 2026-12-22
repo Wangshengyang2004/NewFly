@@ -274,5 +274,21 @@ class TestNabla(unittest.TestCase):
                 resolve_configuration({"profile": removed})
 
 
+    def test_cli_nabla_defaults_align_with_recipe(self):
+        # M3 & M4: nabla_po defaults to horizon=8 even on hover; nabla_mimic defaults to 64;
+        # omitted nabla_target_batch defers to ceil(num_envs * horizon / target_steps).
+        from ..cli import _create_parser, _training_budget
+
+        for profile in ("hover", "hover_visual", "navigation"):
+            _, h_po = _training_budget(profile, algorithm="nabla_po")
+            _, h_mimic = _training_budget(profile, algorithm="nabla_mimic")
+            self.assertEqual(h_po, 8, msg=f"nabla_po default horizon on {profile}")
+            self.assertEqual(h_mimic, 64, msg=f"nabla_mimic default horizon on {profile}")
+
+        parser = _create_parser()
+        args = parser.parse_args(["train", "--checkpoint", "dummy.pt", "--algorithm", "nabla_po"])
+        self.assertIsNone(args.nabla_target_batch)
+
+
 if __name__ == "__main__":
     unittest.main()

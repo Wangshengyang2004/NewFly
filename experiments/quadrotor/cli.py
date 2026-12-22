@@ -63,7 +63,7 @@ def _create_parser():
     parser.add_argument("--task-version", choices=("native-v2", "field-v1"))
     parser.add_argument("--resume", action="store_true", help="Resume the training state in --output")
     parser.add_argument("--updates", type=int, help="Total updates: visual hover 500, state hover 300, other tasks 50")
-    parser.add_argument("--horizon", type=int, help="Gradient window: hover 64, other Q-SHAC 150, otherwise 24")
+    parser.add_argument("--horizon", type=int, help="Gradient window: GRPO full episode (256/768), NablaPO 8, NablaMimic 64, hover 64, other Q-SHAC 150, otherwise 24")
     parser.add_argument("--steps", type=int, default=256)
     parser.add_argument("--max-episode-steps", type=int)
     parser.add_argument("--learning-rate", type=float, default=0.001)
@@ -88,7 +88,7 @@ def _create_parser():
     parser.add_argument("--nabla-target-clip", type=float, default=3.0, help="Action-gradient median-clip multiplier")
     parser.add_argument("--nabla-target-steps", type=int, default=8, help="Regression steps per update")
     parser.add_argument("--nabla-target-windows", type=int, default=1, help="Ring buffer window count")
-    parser.add_argument("--nabla-target-batch", type=int, default=256, help="Regression minibatch size")
+    parser.add_argument("--nabla-target-batch", type=int, default=None, help="Regression minibatch size (default: ceil(num_envs * horizon / target_steps))")
     parser.add_argument("--nabla-step-rms", type=float, default=0.1, help="Target RMS action step size")
     parser.add_argument("--nabla-step-floor", type=float, default=0.3, help="Cosine decay floor for target RMS step")
     parser.add_argument("--nabla-act-noise", type=float, help="Exploration action noise added inside rollout")
@@ -167,16 +167,16 @@ def _training_budget(profile, *, updates=None, horizon=None, algorithm="bptt"):
     if horizon is None:
         if algorithm == "grpo":
             horizon = 256 if hover_task else 768
+        elif algorithm == "nabla_po":
+            horizon = 8
+        elif algorithm == "nabla_mimic":
+            horizon = 64
         else:
             horizon = (
                 64
                 if hover_task
                 else 150
                 if algorithm in ("shac_q", "shac_q_grad", "abpt", "sapo")
-                else 8
-                if algorithm == "nabla_po"
-                else 64
-                if algorithm == "nabla_mimic"
                 else 24
             )
     return updates, horizon
@@ -239,7 +239,7 @@ def main():
         ):
             if not math.isfinite(getattr(args, name)):
                 parser.error(f"--{name.replace('_', '-')} must be finite")
-        if args.nabla_target_steps < 1 or args.nabla_target_windows < 1 or args.nabla_target_batch < 1:
+        if args.nabla_target_steps < 1 or args.nabla_target_windows < 1 or (args.nabla_target_batch is not None and args.nabla_target_batch < 1):
             parser.error("Nabla target steps, windows, and batch must be positive")
         if args.nabla_step_rms <= 0 or not 0 < args.nabla_step_floor <= 1:
             parser.error("Nabla step-rms must be positive and step-floor must be in (0, 1]")
@@ -394,7 +394,7 @@ def main():
             "log_std_bounds": tuple(args.log_std_bounds) if args.log_std_bounds is not None else None,
             "separate_std": args.separate_std,
             "depth": depth,
-            "distribution": "tanh_normal" if depth or args.algorithm in ("abpt", "sapo") else "normal",
+            "distribution": "tanh_normal" if args.algorithm in ("abpt", "sapo") or (depth and args.algorithm not in ("nabla_mimic", "nabla_po")) else "normal",
             "depth_shape": (1, 64, 64) if profile in ("hover_visual", "hover_ego_visual") else (1, 12, 16),
             "features": (args.actor_width,),
             "hidden": (args.actor_width, args.actor_width),

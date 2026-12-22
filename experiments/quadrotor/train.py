@@ -4,6 +4,7 @@
 """Recoverable BPTT and SHAC training through native quadrotor dynamics."""
 
 import json
+import math
 import shutil
 import time
 
@@ -221,7 +222,11 @@ def train(args, actor, configuration):
                 target_clip=args.nabla_target_clip,
                 target_steps=args.nabla_target_steps,
                 target_windows=args.nabla_target_windows,
-                target_batch=args.nabla_target_batch,
+                target_batch=(
+                    args.nabla_target_batch
+                    if args.nabla_target_batch is not None
+                    else math.ceil(args.num_envs * args.horizon / args.nabla_target_steps)
+                ),
                 step_rms=args.nabla_step_rms,
                 step_floor=args.nabla_step_floor,
                 target_decay_steps=None,
