@@ -87,14 +87,20 @@ class TestNabla(unittest.TestCase):
         self.assertTrue(math.isfinite(big_stats["nabla_eta"]))
 
     def test_closed_loop_two_step_action_gradient(self):
-        # C1: Verify dJ/da_0 includes feedback term (dJ/da_1)(da_1/ds_1)(ds_1/da_0) = 0.5.
-        class _LinearActor:
+        # H5 & C1: Exercise actual NablaLearner.rollout with checkpoint_actor False and True.
+        from torch import nn
+
+        class _LinearActor(nn.Module):
             def __init__(self):
+                super().__init__()
                 self.configuration = {"distribution": "normal", "feature_order": ("state",)}
                 self.depth_extractor = None
-                self.state_extractor = lambda s: s
-                self.mu = lambda x: x
-                self._mean_layer = lambda x: 0.5 * x
+                self.state_extractor = nn.Identity()
+                self.mu = nn.Identity()
+                self._mean_layer = nn.Linear(13, 4, bias=False)
+                with torch.no_grad():
+                    self._mean_layer.weight.zero_()
+                    self._mean_layer.weight[0, 0] = 0.5
 
         class _TwoStepEnv:
             num_envs = 1
@@ -105,8 +111,9 @@ class TestNabla(unittest.TestCase):
 
             def step(self, cmd):
                 self.step_idx += 1
-                next_state = cmd
-                reward = cmd.squeeze(-1) if self.step_idx == 2 else torch.zeros(1)
+                next_state = torch.zeros(1, 13)
+                next_state[:, 0] = cmd[:, 0]
+                reward = cmd[:, 0] if self.step_idx == 2 else torch.zeros(1)
                 obs = {"state": next_state}
                 info = {"active": torch.ones(1, dtype=torch.bool), "terminal_observation": obs}
                 return obs, reward, torch.zeros(1, dtype=torch.bool), torch.zeros(1, dtype=torch.bool), info
@@ -114,20 +121,36 @@ class TestNabla(unittest.TestCase):
         for checkpoint_actor in (False, True):
             with self.subTest(checkpoint_actor=checkpoint_actor):
                 actor = _LinearActor()
-                env = _TwoStepEnv()
-                deltas = []
-                obs = {"state": torch.zeros(1, 1)}
-                total = torch.zeros(1)
-                for _ in range(2):
-                    a_pi = _policy_action_unclamped(actor, obs)
-                    delta = torch.zeros_like(a_pi.detach(), requires_grad=True)
-                    deltas.append(delta)
-                    cmd = (a_pi + delta).clamp(-1.0, 1.0)
-                    obs, r, _, _, _ = env.step(cmd)
-                    total = total + r
-                g0, g1 = torch.autograd.grad(-total.mean(), deltas)
-                self.assertAlmostEqual(float(-g1.item()), 1.0, places=5)
-                self.assertAlmostEqual(float(-g0.item()), 0.5, places=5)
+                obs = {"state": torch.zeros(1, 13)}
+                settings = _make_settings(cot_clip=0.0, act_noise=0.0)
+                learner = NablaLearner(actor, obs, settings, variant="nabla_po")
+                # Zero target critic so bootstrap does not add to exact 2-step derivative.
+                with torch.no_grad():
+                    for p in learner.target.parameters():
+                        p.zero_()
+                loss = learner.rollout(
+                    actor,
+                    _TwoStepEnv(),
+                    obs,
+                    horizon=2,
+                    discount=1.0,
+                    stochastic=False,
+                    checkpoint_actor=checkpoint_actor,
+                    sum_rewards=True,
+                )
+                g0, g1 = torch.autograd.grad(loss, learner._last_rollout["deltas"])
+                self.assertAlmostEqual(float(-g1[0, 0].item()), 1.0, places=5)
+                self.assertAlmostEqual(float(-g0[0, 0].item()), 0.5, places=5)
+
+    def test_ste_clamp_preserves_gradient_outside_bounds(self):
+        # H1: Saturated actions (a_pi = 1.2) must still receive nonzero gradient via STE clamp.
+        from experiments.quadrotor.nabla import _clamp_ste
+
+        raw = torch.tensor([[1.2, -1.5, 0.3]], requires_grad=True)
+        clamped = _clamp_ste(raw, -1.0, 1.0)
+        self.assertTrue(torch.allclose(clamped, torch.tensor([[1.0, -1.0, 0.3]])))
+        clamped.sum().backward()
+        self.assertTrue(torch.equal(raw.grad, torch.ones_like(raw)))
 
     def test_normal_policy_saturation_recovery_has_gradient(self):
         # H5: Unclamped Normal regression restores nonzero gradient when mean > 1.

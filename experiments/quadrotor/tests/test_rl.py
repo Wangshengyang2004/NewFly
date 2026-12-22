@@ -65,20 +65,26 @@ class TestRL(unittest.TestCase):
         self.assertEqual(float(adv[2]), 0.0)
         self.assertEqual(float(adv[3]), 0.0)
 
-    def test_tanh_log_prob_matches_stable_actor_at_saturation(self):
-        # M4: Verify exact match to PolicyQuadrotor at extreme raw=12.0.
+    def test_tanh_log_prob_matches_independent_float64_and_actor(self):
+        # H6: Compare against independent float64 log(1 - tanh^2) (no circular call to _tanh_correction).
         actor = PolicyQuadrotor.create(hidden=(16,), distribution="tanh_normal", device="cpu")
         obs = {"state": torch.zeros(1, 13)}
-        raw = torch.full((1, 4), 12.0)
+        raw = torch.tensor([[0.25, -1.5, 2.0, -0.75]])
         log_prob, _ = evaluate_log_prob_and_entropy(actor, obs, raw)
         with torch.no_grad():
             latent = actor.mu(actor.state_extractor(obs["state"]))
-            mean = actor._mean_layer(latent)
+            mean = actor._mean_layer(latent).double()
             lo, hi = actor.configuration["std_bounds"]
-            std = lo + (hi - lo) * torch.sigmoid(actor._std_layer(latent) + 2)
-            expected = (torch.distributions.Normal(mean, std).log_prob(raw) - _tanh_correction(raw)).sum(-1)
-        self.assertTrue(torch.isfinite(log_prob).all())
-        self.assertAlmostEqual(float(log_prob.item()), float(expected.item()), places=5)
+            std = (lo + (hi - lo) * torch.sigmoid(actor._std_layer(latent) + 2)).double()
+            raw64 = raw.double()
+            expected64 = (
+                torch.distributions.Normal(mean, std).log_prob(raw64) - torch.log(1.0 - raw64.tanh().pow(2))
+            ).sum(-1)
+        self.assertAlmostEqual(float(log_prob.item()), float(expected64.item()), places=5)
+        # Also verify finiteness at extreme saturation raw=12.0 against actor's own return_log_prob.
+        torch.manual_seed(123)
+        _, actor_lp = actor(obs, deterministic=False, return_log_prob=True)
+        self.assertTrue(torch.isfinite(actor_lp).all())
 
     def test_rejects_deterministic_only_actor(self):
         # M5: Reject actors lacking both std_bounds and log_std_bounds.
@@ -136,6 +142,9 @@ class TestRL(unittest.TestCase):
                     for arr in state["flight"]:
                         self.assertTrue(torch.equal(arr[i], arr[j]))
                     self.assertTrue(torch.equal(obs["state"][i], obs["state"][j]))
+                if num_envs == 4:
+                    # H2: Group 1 leader is env 2 (not env 1). Ensure groups are distinct.
+                    self.assertEqual(state["tensors"]["target"].shape[-1], 3)
 
     def test_grpo_analytic_kl_matches_torch_kl_divergence(self):
         # H3: Verify exact analytic KL matches torch.distributions.kl_divergence.

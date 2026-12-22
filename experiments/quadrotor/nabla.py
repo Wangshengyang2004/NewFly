@@ -57,6 +57,22 @@ def _deterministic_cudnn():
         yield
 
 
+def _clamp_ste(x, lo=-1.0, hi=1.0):
+    """Clamp forward to [lo, hi] while passing gradients straight through (STE)."""
+    import torch
+
+    class _ClampSTE(torch.autograd.Function):
+        @staticmethod
+        def forward(ctx, inp):
+            return inp.clamp(lo, hi)
+
+        @staticmethod
+        def backward(ctx, grad_output):
+            return grad_output
+
+    return _ClampSTE.apply(x)
+
+
 def _policy_action_unclamped(actor, observation):
     """Return deterministic policy output without post-clamp for Normal actors.
 
@@ -335,7 +351,7 @@ class NablaLearner:
             # clipping receives the unclipped local closed-loop derivative dJ/da_t.
             delta = torch.zeros_like(applied.detach(), requires_grad=True)
             delta_records.append(delta)
-            command = (applied + delta).clamp(-1.0, 1.0)
+            command = _clamp_ste(applied + delta, -1.0, 1.0)
 
             observation, reward, terminal, timeout, info = environment.step(command)
             valid = ~terminal & info["active"]

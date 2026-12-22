@@ -165,17 +165,20 @@ def _training_budget(profile, *, updates=None, horizon=None, algorithm="bptt"):
     if updates is None:
         updates = 500 if profile in ("hover_visual", "hover_ego_visual") else 300 if hover_task else 50
     if horizon is None:
-        horizon = (
-            64
-            if hover_task
-            else 150
-            if algorithm in ("shac_q", "shac_q_grad", "abpt", "sapo")
-            else 8
-            if algorithm == "nabla_po"
-            else 64
-            if algorithm == "nabla_mimic"
-            else 24
-        )
+        if algorithm == "grpo":
+            horizon = 256 if hover_task else 768
+        else:
+            horizon = (
+                64
+                if hover_task
+                else 150
+                if algorithm in ("shac_q", "shac_q_grad", "abpt", "sapo")
+                else 8
+                if algorithm == "nabla_po"
+                else 64
+                if algorithm == "nabla_mimic"
+                else 24
+            )
     return updates, horizon
 
 

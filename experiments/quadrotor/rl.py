@@ -152,7 +152,7 @@ def _replicate_group_states(environment, group_size):
     environment.reset()
     state = environment.state_dict()
     num_groups = num_envs // group_size
-    source_idx = torch.arange(num_groups, device=environment.device).repeat_interleave(group_size)
+    source_idx = torch.arange(num_groups, device=environment.device).repeat_interleave(group_size) * group_size
 
     def _tile_tensor(tensor):
         return tensor[source_idx.to(tensor.device)].clone()
