@@ -243,6 +243,10 @@ def main():
             parser.error("Nabla target steps, windows, and batch must be positive")
         if args.nabla_step_rms <= 0 or not 0 < args.nabla_step_floor <= 1:
             parser.error("Nabla step-rms must be positive and step-floor must be in (0, 1]")
+        if args.nabla_cot_clip < 0 or args.nabla_target_clip < 0:
+            parser.error("Nabla cot-clip and target-clip must be >= 0")
+        if not 0 < args.nabla_action_bound <= 1:
+            parser.error("Nabla action-bound must be in (0, 1]")
         if args.nabla_act_noise < 0 or args.nabla_ema_decay < 0 or args.nabla_ema_decay >= 1:
             parser.error("Nabla act-noise must be >= 0 and ema-decay must be in [0, 1)")
     if args.algorithm in ("ppo", "grpo"):
@@ -298,7 +302,7 @@ def main():
             parser.error(f"--{name.replace('_', '-')} must be positive")
     if any(width < 1 for width in args.critic_hidden):
         parser.error("--critic-hidden widths must be positive")
-    if args.optimizer == "muon" and args.algorithm in ("shac", "sapo"):
+    if args.optimizer == "muon" and args.algorithm in ("shac", "sapo", "nabla_mimic", "nabla_po", "ppo"):
         parser.error("--optimizer muon supports BPTT and Q critics; state-value critics use Adam")
     if args.critic_microbatch_size is not None and args.critic_microbatch_size < 1:
         parser.error("--critic-microbatch-size must be positive")

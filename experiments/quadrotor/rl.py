@@ -357,8 +357,9 @@ class GRPO:
     Uses:
       - Shared initial states across every group of ``group_size`` environments.
       - Active-only outcome-level group advantage normalization.
-      - Frozen reference policy for the exact unbiased KL estimator
-        ``exp(log pi_ref - log pi_theta) - (log pi_ref - log pi_theta) - 1``.
+      - Frozen reference policy for the exact analytic diagonal-Gaussian KL
+        ``KL(N(mu_theta, sigma_theta^2) || N(mu_ref, sigma_ref^2))`` computed in
+        the pre-tanh parameter space (invariant to tanh bijection and stale samples).
     """
 
     def __init__(self, actor, observation, settings):

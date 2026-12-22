@@ -229,5 +229,50 @@ class TestNabla(unittest.TestCase):
         self.assertTrue(math.isfinite(stats["critic_loss"]))
 
 
+    def test_ema_first_decay_is_one_tenth(self):
+        # L1: Compute warmup decay before incrementing ema_steps -> (1 + 0) / (10 + 0) = 0.1.
+        actor = PolicyQuadrotor.create(hidden=(16,), distribution="normal", device="cpu")
+        obs = {"state": torch.zeros(2, 13)}
+        learner = NablaLearner(actor, obs, _make_settings(ema_decay=0.999), variant="nabla_po")
+        with torch.no_grad():
+            for p in learner.ema_actor.parameters():
+                p.zero_()
+            for p in actor.parameters():
+                p.fill_(1.0)
+        learner._update_ema(actor)
+        self.assertEqual(learner.ema_steps, 1)
+        for p in learner.ema_actor.parameters():
+            self.assertTrue(torch.allclose(p, torch.full_like(p, 0.9), atol=1e-6))
+
+    def test_target_buffer_skips_single_slot_and_preserves_storage_device(self):
+        # M6 & L2: capacity == 1 omits slot payload; load_state_dict keeps current storage_device.
+        from ..nabla import _ActionTargetBuffer
+
+        buf1 = _ActionTargetBuffer(capacity=1, storage_device="cpu")
+        buf1.push({"state": torch.zeros(2, 3, 4)}, torch.zeros(2, 3, 2), torch.ones(2, 3))
+        saved1 = buf1.state_dict()
+        self.assertEqual(saved1["slots"], [])
+        self.assertEqual(saved1["count"], 0)
+        self.assertEqual(saved1["cursor"], 0)
+
+        buf2 = _ActionTargetBuffer(capacity=2, storage_device="cpu")
+        buf2.push({"state": torch.ones(2, 3, 4)}, torch.zeros(2, 3, 2), torch.ones(2, 3))
+        saved2 = buf2.state_dict()
+        saved2["storage_device"] = "cuda:9"
+        restored = _ActionTargetBuffer(capacity=2, storage_device="cpu")
+        restored.load_state_dict(saved2)
+        self.assertEqual(restored.storage_device, "cpu")
+        self.assertEqual(restored.count, 1)
+        self.assertEqual(str(restored.slots[0][1].device), "cpu")
+
+    def test_removed_profiles_raise_clear_error(self):
+        # L5: Old removed profile names produce an explicit migration message.
+        from ..config import resolve_configuration
+
+        for removed in ("hover_raw", "disturbance"):
+            with self.assertRaisesRegex(ValueError, "was removed"):
+                resolve_configuration({"profile": removed})
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -246,6 +246,16 @@ class _ActionTargetBuffer:
         return obs_out, tgts, wgts
 
     def state_dict(self):
+        # When capacity == 1, the next push() overwrites the sole slot before sample()
+        # reads it, so serializing it wastes checkpoint I/O (especially for depth images).
+        if self.capacity == 1:
+            return {
+                "capacity": self.capacity,
+                "storage_device": self.storage_device,
+                "cursor": 0,
+                "count": 0,
+                "slots": [],
+            }
         return {
             "capacity": self.capacity,
             "storage_device": self.storage_device,
@@ -258,7 +268,7 @@ class _ActionTargetBuffer:
 
     def load_state_dict(self, saved):
         self.capacity = saved["capacity"]
-        self.storage_device = saved.get("storage_device", self.storage_device)
+        # Keep the current run's storage_device so resuming onto another GPU/CPU works.
         self.cursor = saved["cursor"]
         self.count = saved["count"]
         self.slots = [
@@ -379,16 +389,18 @@ class NablaLearner:
             discount=discount,
             trace_lambda=self.settings["trace_lambda"],
         )
+        stacked_obs = {name: torch.stack([sample[name] for sample in obs_records], dim=0) for name in obs_records[0]}
+        stacked_active = torch.stack(active_records, dim=0)
         self.critic_buffer = (
-            {name: torch.cat([sample[name] for sample in obs_records]) for name in obs_records[0]},
+            {name: tensor.flatten(0, 1) for name, tensor in stacked_obs.items()},
             targets.flatten(),
-            torch.cat(active_records),
+            stacked_active.flatten(0, 1),
         )
         self._last_rollout = {
-            "obs": {name: torch.stack([sample[name] for sample in obs_records], dim=0) for name in obs_records[0]},
+            "obs": stacked_obs,
             "a_pi": torch.stack(a_pi_records, dim=0),
             "deltas": delta_records,
-            "active": torch.stack(active_records, dim=0),
+            "active": stacked_active,
         }
         self.bootstrap_mean = float(torch.stack(bootstraps).sum(dim=0).mean())
         return -total.mean() / (1 if sum_rewards else horizon)
@@ -462,8 +474,8 @@ class NablaLearner:
         decay = float(self.settings.get("ema_decay", 0.999))
         if decay <= 0:
             return
-        self.ema_steps += 1
         eff_decay = min(decay, (1.0 + self.ema_steps) / (10.0 + self.ema_steps))
+        self.ema_steps += 1
         with torch.no_grad():
             for ema_p, src_p in zip(self.ema_actor.parameters(), actor.parameters(), strict=True):
                 ema_p.lerp_(src_p, 1.0 - eff_decay)

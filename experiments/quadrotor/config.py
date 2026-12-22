@@ -74,7 +74,12 @@ def resolve_configuration(values=None, *, training=False):
     if unknown:
         raise ValueError(f"Unknown environment settings: {sorted(unknown)}")
     supplied = {key: value for key, value in supplied.items() if value is not None}
-    profile = Profile(supplied.get("profile", "hover"))
+    raw_profile = supplied.get("profile", "hover")
+    if raw_profile in ("hover_raw", "disturbance"):
+        raise ValueError(
+            f"Profile {raw_profile!r} was removed; use one of {[p.value for p in Profile]} instead."
+        )
+    profile = Profile(raw_profile)
     if training:
         defaults = {
             "task_version": "native-v2",
