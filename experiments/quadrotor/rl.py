@@ -137,29 +137,61 @@ def compute_group_advantages(returns, *, group_size, valid=None, eps=1e-6):
 
 
 def _replicate_group_states(environment, group_size):
-    """Sample one initial state per group and replicate across all group members."""
+    """Sample one complete initial state per group and replicate across members.
+
+    Explicitly replicates per-environment tensors inside ``flight``, ``tensors``,
+    ``navigation``, ``observation``, and ``reward`` tuples/dicts while leaving
+    immutable ``configuration``, shared scalar/vector ``target``, and RNG
+    ``generator`` untouched.
+    """
     import torch
 
     num_envs = environment.num_envs
     if num_envs % group_size != 0:
         raise ValueError(f"GRPO requires num_envs ({num_envs}) divisible by group_size ({group_size})")
-    obs = environment.reset()
+    environment.reset()
     state = environment.state_dict()
     num_groups = num_envs // group_size
     source_idx = torch.arange(num_groups, device=environment.device).repeat_interleave(group_size)
 
-    def _tile(obj):
-        if isinstance(obj, torch.Tensor) and obj.ndim >= 1 and obj.shape[0] == num_envs:
-            return obj[source_idx.to(obj.device)].clone()
-        if isinstance(obj, dict):
-            return {k: _tile(v) for k, v in obj.items()}
-        if isinstance(obj, list) and len(obj) == num_envs:
-            return [obj[int(i)] for i in source_idx.cpu().tolist()]
-        return obj
+    def _tile_tensor(tensor):
+        return tensor[source_idx.to(tensor.device)].clone()
 
-    tiled = _tile(state)
+    def _tile_env_tensor(name, tensor):
+        # Shared hover target has shape (3,) or (1, 3); never confuse (3,) with num_envs == 3.
+        if name == "target" and (tensor.ndim == 1 or tensor.shape[0] != num_envs):
+            return tensor.clone()
+        if tensor.ndim >= 1 and tensor.shape[0] == num_envs:
+            return _tile_tensor(tensor)
+        return tensor.clone()
+
+    tiled = {
+        "configuration": state["configuration"],
+        "flight": tuple(_tile_tensor(t) if t.ndim >= 1 and t.shape[0] == num_envs else t.clone() for t in state["flight"]),
+        "tensors": {k: _tile_env_tensor(k, v) for k, v in state["tensors"].items()},
+        "navigation": (
+            tuple(_tile_tensor(t) if t.ndim >= 1 and t.shape[0] == num_envs else t.clone() for t in state["navigation"])
+            if state["navigation"] is not None
+            else None
+        ),
+        "observation": {k: _tile_tensor(v) for k, v in state["observation"].items()},
+        "reward": _tile_tensor(state["reward"]),
+        "generator": state["generator"],
+    }
     environment.load_state_dict(tiled)
     return environment.get_observation()
+
+
+def _analytic_gaussian_kl(mean, std, ref_mean, ref_std):
+    """Exact diagonal-Gaussian KL(N(mean, std) || N(ref_mean, ref_std)), summed over actions.
+
+    Also exact for the shared invertible ``tanh`` bijection in ``tanh_normal`` policies.
+    """
+    import torch
+
+    return (
+        torch.log(ref_std / std) + (std.pow(2) + (mean - ref_mean).pow(2)) / (2.0 * ref_std.pow(2)) - 0.5
+    ).sum(dim=-1)
 
 
 class PPO:
@@ -273,10 +305,21 @@ class PPO:
                     anorm = nn.utils.clip_grad_norm_(actor.parameters(), grad_clip, error_if_nonfinite=True)
                     actor_optimizer.step()
 
-                    pred_v = self.critic(b_obs)
-                    value_loss = ((pred_v - b_ret) ** 2).mean()
+                    microbatch_size = self.settings.get("critic_microbatch_size")
                     self.optimizer.zero_grad(set_to_none=True)
-                    value_loss.backward()
+                    if microbatch_size and microbatch_size < len(batch):
+                        value_loss = 0.0
+                        for chunk in torch.arange(len(batch), device=self.device).split(microbatch_size):
+                            c_obs = {k: v[chunk] for k, v in b_obs.items()}
+                            c_loss = ((self.critic(c_obs) - b_ret[chunk]) ** 2).mean()
+                            scale = len(chunk) / len(batch)
+                            (c_loss * scale).backward()
+                            value_loss = value_loss + c_loss.detach() * scale
+                    else:
+                        pred_v = self.critic(b_obs)
+                        value_loss = ((pred_v - b_ret) ** 2).mean()
+                        value_loss.backward()
+                        value_loss = value_loss.detach()
                     cnorm = nn.utils.clip_grad_norm_(self.critic.parameters(), critic_grad_clip, error_if_nonfinite=True)
                     self.optimizer.step()
 
@@ -340,7 +383,7 @@ class GRPO:
         group_size = int(self.settings["group_size"])
         observation = _replicate_group_states(environment, group_size)
         buffer_device = "cpu" if self.settings.get("critic_buffer_device") == "cpu" else environment.device
-        obs_list, raw_list, logp_list, ref_logp_list = [], [], [], []
+        obs_list, raw_list, logp_list, ref_mean_list, ref_std_list = [], [], [], [], []
         rewards, active_list = [], []
 
         # Track whether each trajectory is still within its first episode (before any reset).
@@ -354,7 +397,7 @@ class GRPO:
                 step_mask = alive.clone()
                 obs_list.append({k: v.detach().to(buffer_device) for k, v in observation.items()})
                 action, raw, logp = sample_action_and_log_prob(actor, observation)
-                ref_logp, _ = evaluate_log_prob_and_entropy(self.ref_actor, observation, raw)
+                ref_mean, ref_std, _ = _policy_params(self.ref_actor, observation)
                 observation, reward, terminal, timeout, info = environment.step(action)
 
                 valid_step = step_mask & info["active"]
@@ -364,13 +407,20 @@ class GRPO:
 
                 raw_list.append(raw.detach().to(buffer_device))
                 logp_list.append(logp.detach().to(buffer_device))
-                ref_logp_list.append(ref_logp.detach().to(buffer_device))
+                ref_mean_list.append(ref_mean.detach().to(buffer_device))
+                ref_std_list.append(ref_std.detach().to(buffer_device))
                 rewards.append(reward.detach().to(buffer_device))
                 active_list.append(valid_step.to(buffer_device))
 
                 # Stop accumulating once a trajectory terminates or times out so
                 # post-reset episodes never pollute the shared-initial-state group.
                 alive = alive & ~terminal & ~timeout & info["active"]
+
+        rew_t = torch.stack(rewards)
+        act_t = torch.stack(active_list)
+        valid_count = int(act_t.sum().item())
+        valid_mean_reward = float(rew_t[act_t].mean()) if valid_count > 0 else 0.0
+        total_steps = int(act_t.numel())
 
         group_adv = compute_group_advantages(traj_returns, group_size=group_size, valid=traj_valid)
         # Broadcast one outcome-level advantage across every valid step of that trajectory.
@@ -379,10 +429,13 @@ class GRPO:
             {k: torch.cat([s[k] for s in obs_list]) for k in obs_list[0]},
             torch.cat(raw_list),
             torch.cat(logp_list),
-            torch.cat(ref_logp_list),
+            torch.cat(ref_mean_list),
+            torch.cat(ref_std_list),
             adv_t.reshape(-1),
             torch.cat(active_list),
-            float(torch.stack(rewards).mean()),
+            valid_mean_reward,
+            valid_count,
+            total_steps,
         )
         return float(traj_returns[traj_valid].mean()) if bool(traj_valid.any()) else 0.0
 
@@ -391,7 +444,18 @@ class GRPO:
         import torch
         from torch import nn
 
-        obs_all, raw_all, old_logp_all, ref_logp_all, adv_all, active, mean_reward = self.buffer
+        (
+            obs_all,
+            raw_all,
+            old_logp_all,
+            ref_mean_all,
+            ref_std_all,
+            adv_all,
+            active,
+            mean_reward,
+            valid_count,
+            total_steps,
+        ) = self.buffer
         indices = active.nonzero(as_tuple=False).flatten()
         if not len(indices):
             raise RuntimeError("GRPO rollout contains no active transitions")
@@ -413,18 +477,25 @@ class GRPO:
                     b_obs = {k: v[stored_idx].to(self.device) for k, v in obs_all.items()}
                     b_raw = raw_all[stored_idx].to(self.device)
                     b_old_logp = old_logp_all[stored_idx].to(self.device)
-                    b_ref_logp = ref_logp_all[stored_idx].to(self.device)
+                    b_ref_mean = ref_mean_all[stored_idx].to(self.device)
+                    b_ref_std = ref_std_all[stored_idx].to(self.device)
                     b_adv = adv_all[stored_idx].to(self.device)
 
-                    new_logp, entropy = evaluate_log_prob_and_entropy(actor, b_obs, b_raw)
+                    cur_mean, cur_std, dist_name = _policy_params(actor, b_obs)
+                    dist = torch.distributions.Normal(cur_mean, cur_std)
+                    if dist_name == "tanh_normal":
+                        new_logp = (dist.log_prob(b_raw) - _tanh_correction(b_raw)).sum(dim=-1)
+                    else:
+                        new_logp = dist.log_prob(b_raw).sum(dim=-1)
+                    entropy = dist.entropy().sum(dim=-1)
                     log_ratio = torch.clamp(new_logp - b_old_logp, -20.0, 20.0)
                     ratio = log_ratio.exp()
                     surr1 = ratio * b_adv
                     surr2 = ratio.clamp(1.0 - clip_eps, 1.0 + clip_eps) * b_adv
 
-                    # DeepSeekMath Eq. 4 unbiased KL(pi_theta || pi_ref) >= 0 estimator.
-                    log_ref_ratio = torch.clamp(b_ref_logp - new_logp, -20.0, 20.0)
-                    kl_pen = torch.expm1(log_ref_ratio) - log_ref_ratio
+                    # Exact analytic diagonal-Gaussian KL(pi_theta || pi_ref) >= 0;
+                    # immune to stale-sample importance-ratio explosion across epochs.
+                    kl_pen = _analytic_gaussian_kl(cur_mean, cur_std, b_ref_mean, b_ref_std)
 
                     policy_loss = (
                         -torch.min(surr1, surr2).mean() - entropy_coef * entropy.mean() + kl_coef * kl_pen.mean()
@@ -452,6 +523,9 @@ class GRPO:
             "grpo_entropy": float(torch.stack(entropies).mean()),
             "grpo_ref_kl": float(torch.stack(kls).mean()),
             "rollout_mean_reward": mean_reward,
+            "grpo_valid_transitions": valid_count,
+            "grpo_total_transitions": total_steps,
+            "grpo_valid_fraction": valid_count / max(total_steps, 1),
         }
 
     def state_dict(self):

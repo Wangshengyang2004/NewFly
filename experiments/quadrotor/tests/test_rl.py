@@ -13,6 +13,8 @@ from experiments.quadrotor.policy import PolicyQuadrotor
 from experiments.quadrotor.rl import (
     GRPO,
     PPO,
+    _analytic_gaussian_kl,
+    _replicate_group_states,
     _tanh_correction,
     compute_gae,
     compute_group_advantages,
@@ -120,6 +122,41 @@ class TestRL(unittest.TestCase):
                     for k, v in learner.ref_actor.state_dict().items():
                         self.assertTrue(torch.equal(v, restored.ref_actor.state_dict()[k]))
 
+
+
+    def test_grpo_replicates_physical_flight_state_and_preserves_target(self):
+        # H1: Verify tuple-valued flight state is actually replicated across group members.
+        for num_envs in (2, 4):
+            with self.subTest(num_envs=num_envs):
+                env = EnvironmentQuadrotor(profile="hover", num_envs=num_envs, device="cpu")
+                obs = _replicate_group_states(env, group_size=2)
+                state = env.state_dict()
+                for g in range(num_envs // 2):
+                    i, j = 2 * g, 2 * g + 1
+                    for arr in state["flight"]:
+                        self.assertTrue(torch.equal(arr[i], arr[j]))
+                    self.assertTrue(torch.equal(obs["state"][i], obs["state"][j]))
+
+    def test_grpo_analytic_kl_matches_torch_kl_divergence(self):
+        # H3: Verify exact analytic KL matches torch.distributions.kl_divergence.
+        m1 = torch.randn(8, 4, requires_grad=True)
+        s1 = torch.rand(8, 4).clamp_min(0.1)
+        m2 = torch.randn(8, 4)
+        s2 = torch.rand(8, 4).clamp_min(0.1)
+        got = _analytic_gaussian_kl(m1, s1, m2, s2)
+        expected = torch.distributions.kl_divergence(
+            torch.distributions.Normal(m1, s1), torch.distributions.Normal(m2, s2)
+        ).sum(dim=-1)
+        self.assertTrue(torch.allclose(got, expected, atol=1e-5))
+        self.assertTrue(torch.all(got >= 0.0))
+        got.sum().backward()
+        self.assertTrue(torch.isfinite(m1.grad).all())
+
+    def test_grpo_analytic_kl_zero_at_identical_params(self):
+        m = torch.randn(4, 4)
+        s = torch.rand(4, 4).clamp_min(0.1)
+        kl = _analytic_gaussian_kl(m, s, m.clone(), s.clone())
+        self.assertTrue(torch.allclose(kl, torch.zeros(4), atol=1e-6))
 
 if __name__ == "__main__":
     unittest.main()

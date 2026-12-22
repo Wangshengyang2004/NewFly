@@ -59,7 +59,7 @@ class EnvironmentQuadrotor:
         Args:
             num_envs: Number of independent flights.
             configuration: Task and simulation settings; defaults to the frozen
-                disturbance preset. See :class:`EnvironmentConfig` for fields.
+                hover preset. See :class:`EnvironmentConfig` for fields.
             device: Warp and Torch device.
             requires_grad: Retain flight and task gradients.
             seed: Reset random generator seed.
